@@ -1,0 +1,119 @@
+/* Director*/
+.custom-table-director {
+    width: 100%;
+    border-collapse: collapse;
+    border: 2px solid #48ABF7;
+}
+
+.custom-table-director th,
+.custom-table-director td {
+    border: 2px solid #48ABF7 !important;
+    padding: 8px;
+    text-align: left;
+}
+.custom-table-director td {
+    border: 2px solid #48ABF7 !important;
+    padding: 8px;
+    text-align: left;
+}
+
+.custom-table-director thead th {
+    background-color: #48ABF7;
+    color: #fff;
+}
+
+/* Divisi*/
+.custom-table-divisi {
+    width: 100%;
+    border-collapse: collapse;
+    border: 2px solid #6861CE;
+}
+
+.custom-table-divisi th,
+.custom-table-divisi td {
+    border: 2px solid #6861CE !important;
+    padding: 8px;
+    text-align: left;
+}
+.custom-table-divisi td {
+    border: 2px solid #6861CE !important;
+    padding: 8px;
+    text-align: left;
+}
+
+.custom-table-divisi thead th {
+    background-color: #6861CE;
+    color: #fff;
+}
+
+/* Departemen*/
+.custom-table-departemen {
+    width: 100%;
+    border-collapse: collapse;
+    border: 2px solid #F25961;
+}
+
+.custom-table-departemen th,
+.custom-table-departemen td {
+    border: 2px solid #F25961 !important;
+    padding: 8px;
+    text-align: left;
+}
+.custom-table-departemen td {
+    border: 2px solid #F25961 !important;
+    padding: 8px;
+    text-align: left;
+}
+
+.custom-table-departemen thead th {
+    background-color: #F25961;
+    color: #fff;
+}
+
+/* Bagian*/
+.custom-table-bagian {
+    width: 100%;
+    border-collapse: collapse;
+    border: 2px solid #FFAD46;
+}
+
+.custom-table-bagian th,
+.custom-table-bagian td {
+    border: 2px solid #FFAD46 !important;
+    padding: 8px;
+    text-align: left;
+}
+.custom-table-bagian td {
+    border: 2px solid #FFAD46 !important;
+    padding: 8px;
+    text-align: left;
+}
+
+.custom-table-bagian thead th {
+    background-color: #FFAD46;
+    color: #fff;
+}
+
+/* Unit*/
+.custom-table-unit {
+    width: 100%;
+    border-collapse: collapse;
+    border: 2px solid #31CE36;
+}
+
+.custom-table-unit th,
+.custom-table-unit td {
+    border: 2px solid #31CE36 !important;
+    padding: 8px;
+    text-align: left;
+}
+.custom-table-unit td {
+    border: 2px solid #31CE36 !important;
+    padding: 8px;
+    text-align: left;
+}
+
+.custom-table-unit thead th {
+    background-color: #31CE36;
+    color: #fff;
+}
