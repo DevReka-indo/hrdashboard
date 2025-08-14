@@ -140,6 +140,41 @@
                     </div>
                 </div>
             </div>
+
+            <!-- Pegawai Dinas -->
+            <div class="col-md-12">
+                <div class="card card-round">
+                    <div class="card-header">
+                        <div class="card-title">Pegawai Dinas</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-secondary" style="text-align: center;">
+                                    <tr>
+                                        <th>Nama</th>
+                                        <th>Unit Kerja</th>
+                                        <th>Waktu Masuk</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @forelse ($lateEmployees as $employee)
+                                        <tr>
+                                            <td>{{ $employee['name'] }}</td>
+                                            <td>{{ $employee['unit'] }}</td>
+                                            <td style="text-align: center;">{{ $employee['arrival_time'] }}</td>
+                                        </tr>
+                                    @empty
+                                        <tr>
+                                            <td colspan="3" class="text-center">Tidak ada pegawai telat</td>
+                                        </tr>
+                                    @endforelse
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
     @push('scripts')
