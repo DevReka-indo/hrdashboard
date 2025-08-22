@@ -20,13 +20,16 @@
         <div class="row">
             <div class="col-md-12 text-center">
                 <div class="btn-group btn-group-lg" role="group">
-                    <a href="{{ route('hr.overtime') }}" class="btn btn-primary btn-round px-5 me-2">
+                    <a href="{{ route('dinas') }}" class="btn btn-black btn-round px-5 me-2">
+                        <i class="fas fa-briefcase"></i> Pegawai Dinas
+                    </a>
+                    <a href="{{ route('overtime') }}" class="btn btn-primary btn-round px-5 me-2">
                         <i class="fas fa-clock"></i> Lembur
                     </a>
-                    <a href="{{ route('hr.demographics') }}" class="btn btn-info btn-round px-5 me-2">
+                    <a href="{{ route('demographics') }}" class="btn btn-info btn-round px-5 me-2">
                         <i class="fas fa-users"></i> Demografi Pegawai
                     </a>
-                    <a href="{{ route('hr.employees') }}" class="btn btn-success btn-round px-5">
+                    <a href="{{ route('employees') }}" class="btn btn-success btn-round px-5">
                         <i class="fas fa-id-card"></i> Data Pegawai
                     </a>
                 </div>
@@ -59,7 +62,7 @@
             <div class="col-md-6">
                 <div class="card card-round">
                     <div class="card-header">
-                        <div class="card-title">Diagram Presensi</div>
+                        <div class="card-title">Presensi</div>
                     </div>
                     <div class="card-body">
                         <div class="chart-container">
@@ -106,11 +109,11 @@
                 </div>
             </div>
 
-            <!-- Pegawai Telat -->
+            <!-- Late in / Early out -->
             <div class="col-md-6">
                 <div class="card card-round">
                     <div class="card-header">
-                        <div class="card-title">Pegawai Telat</div>
+                        <div class="card-title">Late in / Early out</div>
                     </div>
                     <div class="card-body">
                         <div class="table-responsive">
@@ -131,7 +134,7 @@
                                         </tr>
                                     @empty
                                         <tr>
-                                            <td colspan="3" class="text-center">Tidak ada pegawai telat</td>
+                                            <td colspan="3" class="text-center">Tidak ada Late in / Early out</td>
                                         </tr>
                                     @endforelse
                                 </tbody>

@@ -21,13 +21,16 @@
         <div class="row">
             <div class="col-md-12 text-center">
                 <div class="btn-group btn-group-lg" role="group">
-                    <a href="{{ route('hr.dashboard') }}" class="btn btn-primary btn-round px-5 me-2">
+                    <a href="{{ route('dashboard') }}" class="btn btn-primary btn-round px-5 me-2">
                         <i class="fas fa-home"></i> Dashboard
                     </a>
-                    <a href="{{ route('hr.demographics') }}" class="btn btn-info btn-round px-5 me-2">
+                    <a href="{{ route('dinas') }}" class="btn btn-black btn-round px-5 me-2">
+                        <i class="fas fa-briefcase"></i> Pegawai Dinas
+                    </a>
+                    <a href="{{ route('demographics') }}" class="btn btn-info btn-round px-5 me-2">
                         <i class="fas fa-users"></i> Demografi Pegawai
                     </a>
-                    <a href="{{ route('hr.employees') }}" class="btn btn-success btn-round px-5">
+                    <a href="{{ route('employees') }}" class="btn btn-success btn-round px-5">
                         <i class="fas fa-id-card"></i> Data Pegawai
                     </a>
                 </div>

@@ -9,7 +9,6 @@
             <div class="col-md-12">
                 <div class="card card-round">
                     <div class="card-body text-center">
-                        {{-- <h1 class="fw-bold mb-4">Data Pegawai</h1> --}}
                         <img src="{{ asset('assets/img/header/header3.png') }}" alt="Data Pegawai Header"
                             class="img-fluid rounded shadow-sm">
                     </div>
@@ -24,10 +23,13 @@
                     <a href="{{ route('dashboard') }}" class="btn btn-primary btn-round px-5 me-2">
                         <i class="fas fa-home"></i> Dashboard
                     </a>
-                    <a href="{{ route('hr.demographics') }}" class="btn btn-info btn-round px-5 me-2">
+                    <a href="{{ route('dinas') }}" class="btn btn-black btn-round px-5 me-2">
+                        <i class="fas fa-briefcase"></i> Pegawai Dinas
+                    </a>
+                    <a href="{{ route('demographics') }}" class="btn btn-info btn-round px-5 me-2">
                         <i class="fas fa-users"></i> Demografi Pegawai
                     </a>
-                    <a href="{{ route('hr.overtime') }}" class="btn btn-success btn-round px-5">
+                    <a href="{{ route('overtime') }}" class="btn btn-success btn-round px-5">
                         <i class="fas fa-clock"></i> Lembur
                     </a>
                 </div>
@@ -40,7 +42,7 @@
                 <div class="card card-round">
                     <!-- Filter Form -->
                     <div class="card-body">
-                        <form method="GET" action="{{ route('hr.employees') }}" class="row g-3">
+                        <form method="GET" action="{{ route('employees') }}" class="row g-3">
                             <div class="col-md-3">
                                 <input type="text" name="search" class="form-control" placeholder="Cari nama..."
                                     value="{{ request('search') }}">
@@ -98,12 +100,12 @@
                                             <th>Nama</th>
                                             <th>ID Karyawan</th>
                                             <th>Jabatan</th>
-                                            <th>Unit</th>
-                                            <th>Masa Kerja</th>
-                                            <th>Mulai Bekerja</th>
+                                            <th>Organization</th>
+                                            {{-- <th>Masa Kerja</th> --}}
+                                            {{-- <th>Mulai Bekerja</th> --}}
                                             <th>Email</th>
                                             <th>No. Telepon</th>
-                                            <th>Alamat</th>
+                                            {{-- <th>Alamat</th> --}}
                                             <th>Status</th>
                                         </tr>
                                     </thead>
@@ -122,7 +124,9 @@
                                                 $mobilePhone = $personal['mobile_phone'] ?? '-';
                                                 $address = $personal['address'] ?? '-';
                                             @endphp
-                                            <tr>
+                                            <tr data-bs-toggle="modal" data-bs-target="#employeeDetailModal"
+                                                data-employee-id="{{ $emp['user_id'] }}"
+                                                data-employee="{{ json_encode($emp) }}">
                                                 <td>
                                                     @if ($avatar)
                                                         <img src="{{ $avatar }}" alt="Avatar"
@@ -141,17 +145,17 @@
                                                 <td><strong>{{ $employment['employee_id'] ?? '-' }}</strong></td>
                                                 <td>{{ $employment['job_position'] ?? '-' }}</td>
                                                 <td>{{ $employment['organization_name'] ?? '-' }}</td>
-                                                <td>{{ $employment['length_of_service'] ?? '-' }}</td>
-                                                <td>
+                                                {{-- <td>{{ $employment['length_of_service'] ?? '-' }}</td> --}}
+                                                {{-- <td>
                                                     @if (!empty($employment['join_date']))
                                                         {{ \Carbon\Carbon::parse($employment['join_date'])->format('d M Y') }}
                                                     @else
                                                         -
                                                     @endif
-                                                </td>
+                                                </td> --}}
                                                 <td>{{ $personal['email'] ?? '-' }}</td>
                                                 <td>{{ $mobilePhone }}</td>
-                                                <td>{{ $address }}</td>
+                                                {{-- <td>{{ $address }}</td> --}}
                                                 <td>
                                                     <span
                                                         class="badge bg-{{ $employment['employment_status'] == 'Permanent' ? 'primary' : 'success' }} text-white">
@@ -216,4 +220,203 @@
             </div>
         </div>
     </div>
+
+    <!-- Detail Employee Modal -->
+    <div class="modal fade" id="employeeDetailModal" tabindex="-1" aria-labelledby="employeeDetailModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="employeeDetailModalLabel">Detail Pegawai</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="text-center mb-3">
+                                <div class="avatar-container">
+                                    <div class="avatar-img rounded"
+                                        style="width:250px; height:250px; background-color:#f8f9fa; display:flex; align-items:center; justify-content:center;">
+                                        <img id="employeeAvatar" src="" alt="Foto Pegawai"
+                                            class="rounded-circle w-100 h-100 object-fit-cover">
+                                        <span id="avatarInitials" class="text-muted d-none"
+                                            style="font-size:2rem;"></span>
+                                    </div>
+                                    <h4 class="mt-2" id="employeeFullName">Nama Pegawai</h4>
+                                    <p class="text-muted" id="employeeIdPersonal">ID: 123456</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-8">
+                            <h5 class="mb-3">Informasi Pribadi</h5>
+                            <table class="table table-borderless">
+                                <tr>
+                                    <th width="30%">Nama</th>
+                                    <td id="personalFullName">-</td>
+                                </tr>
+                                <tr>
+                                    <th>Email</th>
+                                    <td id="personalEmail">-</td>
+                                </tr>
+                                <tr>
+                                    <th>No. Telepon</th>
+                                    <td id="personalPhone">-</td>
+                                </tr>
+                                <tr>
+                                    <th>Alamat</th>
+                                    <td id="personalAddress">-</td>
+                                </tr>
+                                <tr>
+                                    <th>Tanggal Lahir</th>
+                                    <td id="personalBirthDate">-</td>
+                                </tr>
+                                <tr>
+                                    <th>Jenis Kelamin</th>
+                                    <td id="personalGender">-</td>
+                                </tr>
+                                <tr>
+                                    <th>Agama</th>
+                                    <td id="personalReligion">-</td>
+                                </tr>
+                                <tr>
+                                    <th>Status Pernikahan</th>
+                                    <td id="personalMaritalStatus">-</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <h5 class="mb-3">Informasi Pekerjaan</h5>
+                        <table class="table table-borderless">
+                            <tr>
+                                <th>ID Karyawan</th>
+                                <td id="employeeId">-</td>
+                            </tr>
+                            <tr>
+                                <th width="30%">Jabatan</th>
+                                <td id="jobPosition">-</td>
+                            </tr>
+                            <tr>
+                                <th>Unit</th>
+                                <td id="organizationName">-</td>
+                            </tr>
+                            <tr>
+                                <th>Masa Kerja</th>
+                                <td id="lengthOfService">-</td>
+                            </tr>
+                            <tr>
+                                <th>Mulai Bekerja</th>
+                                <td id="joinDate">-</td>
+                            </tr>
+                            <tr>
+                                <th>Status</th>
+                                <td>
+                                    <span id="employmentStatus" class="badge"></span>
+                                </td>
+                            </tr>
+
+                        </table>
+                    </div>
+
+                    {{-- <div class="mt-4">
+                        <h5 class="mb-3">Informasi KTP</h5>
+                        <table class="table table-borderless">
+                            <tr>
+                                <th>Nomor Identitas</th>
+                                <td id="identityNumber">-</td>
+                            </tr>
+                            <tr>
+                                <th>Jenis Identitas</th>
+                                <td id="identityType">-</td>
+                            </tr>
+                            <tr>
+                                <th>Tanggal Kadaluarsa</th>
+                                <td id="expiredDateIdentity">-</td>
+                            </tr>
+                        </table>
+                    </div> --}}
+                    <!-- Di bagian Pendidikan di modal -->
+                    <!-- Pendidikan Formal -->
+                    <!-- Di bagian Pendidikan di modal -->
+                </div>
+            </div>
+        </div>
+
+
+    @push('scripts')
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                const employeeDetailModal = document.getElementById('employeeDetailModal');
+                employeeDetailModal.addEventListener('show.bs.modal', function(event) {
+                    const button = event.relatedTarget;
+                    const employee = JSON.parse(button.getAttribute('data-employee'));
+
+                    // Ambil data dari employee
+                    const personal = employee.personal || {};
+                    const employment = employee.employment || {};
+                    const accessRole = employee.access_role || {};
+
+                    // Set data ke modal
+                    const fullName = `${personal.first_name || ''} ${personal.last_name || ''}`.trim();
+                    document.getElementById('employeeFullName').textContent = fullName;
+                    document.getElementById('employeeIdPersonal').textContent = `ID: ${employment.employee_id || '-'}`;
+
+                    // Set avatar
+                    // Dalam event 'show.bs.modal'
+                    const avatarImg = document.getElementById('employeeAvatar');
+                    if (personal.avatar) {
+                        avatarImg.src = personal.avatar;
+                        avatarImg.classList.remove('d-none');
+                        document.getElementById('avatarInitials').classList.add('d-none');
+                    } else {
+                        avatarImg.classList.add('d-none');
+                        document.getElementById('avatarInitials').classList.remove('d-none');
+                        document.getElementById('avatarInitials').textContent = fullName ? fullName.charAt(0)
+                            .toUpperCase() : 'N';
+                    }
+
+                    // Set personal info
+                    document.getElementById('personalFullName').textContent = fullName || '-';
+                    document.getElementById('personalEmail').textContent = personal.email || '-';
+                    document.getElementById('personalPhone').textContent = personal.mobile_phone || '-';
+                    document.getElementById('personalAddress').textContent = personal.address || '-';
+                    document.getElementById('personalBirthDate').textContent = personal.birth_date ? new Date(
+                        personal.birth_date).toLocaleDateString('id-ID', {
+                        day: 'numeric',
+                        month: 'long',
+                        year: 'numeric'
+                    }) : '-';
+                    document.getElementById('personalGender').textContent = personal.gender || '-';
+                    document.getElementById('personalReligion').textContent = personal.religion || '-';
+                    document.getElementById('personalMaritalStatus').textContent = personal.marital_status ||
+                        '-';
+
+                    // Set job info
+                    document.getElementById('employeeId').textContent = `${employment.employee_id || '-'}`;
+                    document.getElementById('jobPosition').textContent = employment.job_position || '-';
+                    document.getElementById('organizationName').textContent = employment.organization_name ||
+                        '-';
+                    document.getElementById('lengthOfService').textContent = employment.length_of_service ||
+                        '-';
+                    document.getElementById('joinDate').textContent = employment.join_date ? new Date(employment
+                        .join_date).toLocaleDateString('id-ID', {
+                        day: 'numeric',
+                        month: 'long',
+                        year: 'numeric'
+                    }) : '-';
+                    document.getElementById('employmentStatus').textContent = employment.employment_status ||
+                        'Unknown';
+                    document.getElementById('employmentStatus').className =
+                        `badge bg-${employment.employment_status === 'Permanent' ? 'primary' : 'success'}`;
+
+                    // Set KTP info
+                    document.getElementById('identityNumber').textContent = personal.identity_number || '-';
+                    document.getElementById('identityType').textContent = personal.identity_type || '-';
+                    document.getElementById('expiredDateIdentity').textContent = personal
+                        .expired_date_identity_id || '-';
+                });
+            });
+        </script>
+    @endpush
 @endsection

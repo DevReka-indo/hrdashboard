@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Illuminate\Pagination\LengthAwarePaginator;
-use App\Services\TalentaService;
+use App\Services\EmployeeService;
 use Illuminate\Support\Facades\Log;
 
 class EmployeeController extends Controller
@@ -14,9 +14,9 @@ class EmployeeController extends Controller
 
     public function employees(Request $request)
 {
-    $this->talenta = app(TalentaService::class);
+    $this->talenta = app(EmployeeService::class);
     $page = $request->query('page', 1);
-    $limit = min($request->query('limit', 50), 50); // Maksimal 50
+    $limit = min($request->query('limit', 20), 20); // Maksimal 50
 
     $filters = [
         'search' => $request->query('search'),
@@ -65,13 +65,14 @@ class EmployeeController extends Controller
                 ->values()
                 ->toArray();
 
+
             // Pagination manual
             $paginated = new LengthAwarePaginator(
                 array_slice($employees, ($page - 1) * $limit, $limit),
                 count($employees),
                 $limit,
                 $page,
-                ['path' => route('hr.employees')]
+                ['path' => route('employees')]
             );
 
             return view('employees', compact('paginated', 'page', 'limit', 'positions', 'units', 'filters'))
@@ -108,11 +109,11 @@ class EmployeeController extends Controller
 
                 // URL halaman sebelumnya
                 $prevPage = $currentPage - 1;
-                $pagination['prev_page_url'] = $prevPage >= 1 ? url('/hr/employees?page=' . $prevPage . '&limit=' . $limit . '&search=' . urlencode(request('search')) . '&position=' . urlencode(request('position')) . '&status=' . urlencode(request('status'))) : null;
+                $pagination['prev_page_url'] = $prevPage >= 1 ? url('/data-pegawai?page=' . $prevPage . '&limit=' . $limit . '&search=' . urlencode(request('search')) . '&position=' . urlencode(request('position')) . '&status=' . urlencode(request('status'))) : null;
 
                 // URL halaman berikutnya
                 $nextPage = $currentPage + 1;
-                $pagination['next_page_url'] = $nextPage <= $totalPages ? url('/hr/employees?page=' . $nextPage . '&limit=' . $limit . '&search=' . urlencode(request('search')) . '&position=' . urlencode(request('position')) . '&status=' . urlencode(request('status'))) : null;
+                $pagination['next_page_url'] = $nextPage <= $totalPages ? url('/data-pegawai?page=' . $nextPage . '&limit=' . $limit . '&search=' . urlencode(request('search')) . '&position=' . urlencode(request('position')) . '&status=' . urlencode(request('status'))) : null;
             }
 
         return view('employees', compact('employees', 'page', 'limit', 'positions', 'units', 'filters', 'pagination'));

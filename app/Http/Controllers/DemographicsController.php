@@ -2,63 +2,87 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\DemographicsService;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
+use Illuminate\Support\Facades\Log;
+
+/**
+ * Class DemographicsController
+ * @package App\Http\Controllers
+ *
+ * Controller untuk menangani tampilan dan logika terkait demografi pegawai
+ */
 
 class DemographicsController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    protected $demographics;
+
+    public function __construct(DemographicsService $demographics)
     {
-        //
+        $this->demographics = $demographics;
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
+    public function index(Request $request): View
     {
-        //
-    }
+        try {
+            // Ambil SEMUA data karyawan dari API dengan caching
+            $allEmployees = $this->demographics->getAllEmployees();
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
-    {
-        //
-    }
+            // Logging untuk debugging
+            $log = Log::channel('demographics');
+            $log->info('DemographicsController: Total employees received: ' . count($allEmployees));
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
+            // Hitung demografi menggunakan method di service
+            $statusData = $this->demographics->getStatusData($allEmployees);
+            $genderData = $this->demographics->getGenderData($allEmployees);
+            $maritalData = $this->demographics->getMaritalData($allEmployees);
+            $tenureData = $this->demographics->getTenureData($allEmployees);
+            $positionData = $this->demographics->getPositionData($allEmployees);
+            $educationData = $this->demographics->getEducationData($allEmployees);
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        //
-    }
+            // Data detail untuk tooltip
+            $detailedPositionData = $this->demographics->getDetailedPositionData($allEmployees);
+            $detailedEducationData = $this->demographics->getDetailedEducationData($allEmployees);
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        //
-    }
+            // Logging data demografi
+            $log->info('Demographics Data:', [
+                'status' => $statusData,
+                'gender' => $genderData,
+                'marital' => $maritalData,
+                'tenure' => $tenureData,
+                'position' => $positionData,
+                'education' => $educationData
+            ]);
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
+            return view('demographics', [
+                'statusData' => $statusData,
+                'genderData' => $genderData,
+                'maritalData' => $maritalData,
+                'tenureData' => $tenureData,
+                'positionData' => $positionData,
+                'educationData' => $educationData,
+                'detailedPositionData' => $detailedPositionData,
+                'detailedEducationData' => $detailedEducationData
+            ]);
+        } catch (\Exception $e) {
+            $log = Log::channel('demographics');
+            $log->error('DemographicsController Error', [
+                'message' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+
+            return view('demographics', [
+                'statusData' => ['permanent' => 0, 'contract' => 0],
+                'genderData' => ['male' => 0, 'female' => 0],
+                'maritalData' => ['married' => 0, 'single' => 0],
+                'tenureData' => [0, 0, 0, 0, 0],
+                'positionData' => ['Staf' => 0, 'Lainnya' => 0],
+                'educationData' => ['S1' => 0, 'D3' => 0, 'Lainnya' => 0],
+                'detailedPositionData' => [],
+                'detailedEducationData' => []
+
+            ]);
+        }
     }
 }
