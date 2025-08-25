@@ -5,6 +5,7 @@ namespace App\Services;
 use GuzzleHttp\Client;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
+use App\Models\Employee;
 
 class EmployeeService
 {
@@ -166,7 +167,42 @@ class EmployeeService
             $result = $this->getEmployees($page, $perPage);
             $employees = $result['employees'] ?? [];
 
-            $allEmployees = array_merge($allEmployees, $employees);
+
+            foreach ($employees as $emp) {
+
+                $employment = $emp['employment'] ?? [];
+                $personal = $emp['personal'] ?? [];
+
+                 $userId = $emp['user_id'] ?? null;
+                if (!$userId) {
+                    Log::warning('Employee skipped: no user_id', ['data' => $emp]);
+                    continue;
+                }
+
+                // Simpan atau update ke database
+                Employee::updateOrCreate(
+                    ['user_id' => $userId],
+                    [
+                        'employee_id' => $employment['employee_id'] ?? null,
+                        'first_name' => $personal['first_name'] ?? 'Unknown',
+                        'last_name' => $personal['last_name'] ?? null,
+                        'email' => $personal['email'] ?? 'no-email-' . $userId . '@company.com',
+                        'nik' => $personal['nik'] ?? $personal['identity_number'] ?? null,
+                        'mobile_phone' => $personal['mobile_phone'] ?? null,
+                        'gender' => $personal['gender'] ?? null,
+                        'position' => $employment['job_position'] ?? 'Not Assigned',
+                        'department' => $employment['organization_name'] ?? 'General',
+                        'employment_status' => $employment['employment_status'] ?? 'Unknown',
+                        'work_status' => $employment['status'] ?? 'Active',
+                        'branch' => $employment['branch'] ?? null,
+                        'join_date' => $employment['join_date'] ?? null,
+                        'avatar' => $personal['avatar'] ?? null,
+                    ]
+                );
+
+                $allEmployees[] = $emp; // tetap kembalikan untuk proses lain
+            }
+            //$allEmployees = array_merge($allEmployees, $employees);
 
             $total = $result['pagination']['total'] ?? 0;
             $fetched = count($allEmployees);

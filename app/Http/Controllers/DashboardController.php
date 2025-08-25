@@ -2,60 +2,97 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\View\View;
 use Illuminate\Http\Request;
-use App\Services\AttendanceService;
-use Illuminate\Support\Facades\Log;
+use Illuminate\View\View;
+use App\Services\LateService;
+use App\Services\OvertimeService;
+use App\Services\TimeOffService;
+use App\Services\TalentaService;
 
 class DashboardController extends Controller
 {
-    protected $attendance;
+    protected $overtime;
+    protected $timeOff;
+    protected $late;
+    protected $talenta;
 
-    /**
-     * Show the HR Dashboard.
-     *
-     * @return View
-     */
-    public function index(Request $request)
+    public function __construct(OvertimeService $overtime, TimeOffService $timeOff, LateService $late, TalentaService $talenta)
     {
-        $this->attendance = app(AttendanceService::class);
+        $this->overtime = $overtime;
+        $this->timeOff = $timeOff;
+        $this->late = $late;
+        $this->talenta = $talenta;
+    }
 
-        $page   = $request->get('page', 1);
-        $limit  = $request->get('limit', 50);
-        $date   = $request->get('date', now()->format('Y-m-d')); // opsional
-
+    public function index(Request $request): View
+    {
         try {
-            $result = $this->attendance->getAttendanceReport($page, $limit, $date);
+            // Ambil data lembur dari service
+            // $overtimeReport = $this->overtime->getOvertimeReport();
+            $timeOffReport = $this->timeOff->getTimeOffReport();
+            $lateReport = $this->late->getLateReport();
 
-            return response()->json([
-                'data'       => $result['employees'],
-                'pagination' => $result['pagination'],
+            // Pastikan data timeOffReport ada
+            $timeOffEmployees = $timeOffReport['time_off_employees'] ?? [];
+
+            // Hitung distribusi pegawai
+            $employeeDistribution = $this->calculateEmployeeDistribution($timeOffEmployees);
+
+            // Hitung data presensi
+            $attendanceData = $this->calculateAttendanceData($timeOffEmployees);
+            // dd(['lateReport' => $lateReport, 'timeOffReport' => $timeOffReport, 'employeeDistribution' => $employeeDistribution, 'attendanceData' => $attendanceData]);
+
+            return view('dashboard', [
+                'timeOffReport' => $timeOffReport,
+                'lateReport' => $lateReport,
+                'employeeDistribution' => $employeeDistribution,
+                'attendanceChart' => $attendanceData,
             ]);
         } catch (\Exception $e) {
-            return response()->json([
-                'error' => $e->getMessage()
-            ], 500);
+
+            return view('dashboard', [
+                'timeOffReport' => ['time_off_employees' => [], 'total_time_off' => 0, 'pagination' => null],
+                'lateReport' => ['late_employees' => [], 'total_late' => 0, 'pagination' => null],
+                'employeeDistribution' => [],
+                'attendanceChart' => ['Hadir' => 0, 'Cuti' => 0],
+                'error' => $e->getMessage(),
+            ]);
         }
-        // Mock data for demonstration purposes
-        // $employeeDistribution = [
-        //     'Divisi Operasi' => 93,
-        //     'Divisi Teknologi & QCAS' => 85,
-        //     'Divisi SDM & Umum' => 26,
-        //     'Divisi Pemasaran' => 43,
-        //     'Divisi Logistik' => 53,
-        // ];
+    }
 
-        // $attendanceChart = [
-        //     'Hadir' => 110,
-        //     'Cuti' => 11,
-        // ];
+    private function calculateAttendanceData($employees)
+    {
+        $hadir = 0;
+        $cuti = 0;
 
-        // $employeesOnLeave = [['name' => 'Anastasya Risna T.', 'leave_type' => 'Cuti Tahunan'], ['name' => 'Gloria Grace Tanama', 'leave_type' => 'Cuti Tahunan'], ['name' => 'Nabila Alkhonsa', 'leave_type' => 'Cuti Tahunan'], ['name' => 'Dhoddy Cahya', 'leave_type' => 'Cuti Tahunan'], ['name' => 'Faqih Fansuri', 'leave_type' => 'Cuti Tahunan'], ['name' => 'Denny Ibnu', 'leave_type' => 'Cuti Tahunan'], ['name' => 'Muhammad Sultan', 'leave_type' => 'Cuti Tahunan'], ['name' => 'Muhammad Satrio Nugroho', 'leave_type' => 'Cuti Tahunan'], ['name' => 'Putu Pageh', 'leave_type' => 'Cuti Tahunan']];
+        foreach ($employees as $employee) {
+            if ($employee['timeoff_id'] === null) {
+                $hadir++;
+            } else {
+                $cuti++;
+            }
+        }
 
-        // $lateEmployees = [['name' => 'Dhoddy Cahya', 'unit' => 'Divisi Teknologi & QCAS', 'arrival_time' => '07:40'], ['name' => 'Anggi Susanto', 'unit' => 'Divisi Logistik', 'arrival_time' => '08:00'], ['name' => 'Galih Dantri Nugroho', 'unit' => 'Divisi SDM & Umum', 'arrival_time' => '07:50'], ['name' => 'Adam Mahyudi', 'unit' => 'Divisi Teknologi & QCAS', 'arrival_time' => '07:52']];
+        return [
+            'Hadir' => $hadir,
+            'Cuti' => $cuti,
+        ];
+    }
 
-        // // dd($employeesOnLeave);
+    private function calculateEmployeeDistribution($employees)
+    {
+        $distribution = [];
 
-        // return view('dashboard', compact('employeeDistribution', 'attendanceChart', 'employeesOnLeave', 'lateEmployees'));
+        foreach ($employees as $employee) {
+            $shiftName = $employee['shift_name'] ?? 'Unknown';
+
+            if (!isset($distribution[$shiftName])) {
+                $distribution[$shiftName] = 0;
+            }
+
+            $distribution[$shiftName]++;
+        }
+
+        return $distribution;
     }
 }

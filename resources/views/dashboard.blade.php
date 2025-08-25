@@ -9,13 +9,13 @@
             <div class="col-md-12">
                 <div class="card card-round">
                     <div class="card-body text-center">
-                        {{-- <h1 class="fw-bold mb-4">Human Resources Dashboard</h1> --}}
                         <img src="{{ asset('assets/img/header/header1.png') }}" alt="HR Header"
                             class="img-fluid rounded shadow-sm">
                     </div>
                 </div>
             </div>
         </div>
+
         <!-- Navigation Buttons -->
         <div class="row">
             <div class="col-md-12 text-center">
@@ -35,43 +35,40 @@
                 </div>
             </div>
         </div>
-        <div class="row mt-4">
-            <div class="col-md-12 text-center">
-                <div class="btn-group btn-group-lg" role="group">
-                </div>
-            </div>
-        </div>
+        <br>
 
-        <!-- Charts -->
+        <!-- CARD TOTAL COUNT -->
         <div class="row">
-            <!-- Distribusi Pegawai -->
-            <div class="col-md-6">
-                <div class="card card-round">
-                    <div class="card-header">
-                        <div class="card-title">Distribusi Pegawai</div>
-                    </div>
-                    <div class="card-body">
-                        <div class="chart-container">
-                            <canvas id="employeeDistributionChart"></canvas>
-                        </div>
+            <!-- Card: Total Cuti -->
+            <div class="col-md-4">
+                <div class="card card-round text-black" style="background-color: #FFE100;">
+                    <div class="card-body text-center">
+                        <h1 class="mb-0">{{ $timeOffReport['total_time_off'] ?? 0 }}</h1>
+                        <p class="mb-0">Pegawai Sedang Cuti</p>
                     </div>
                 </div>
             </div>
 
-            <!-- Diagram Presensi -->
-            <div class="col-md-6">
-                <div class="card card-round">
-                    <div class="card-header">
-                        <div class="card-title">Presensi</div>
-                    </div>
-                    <div class="card-body">
-                        <div class="chart-container">
-                            <canvas id="attendanceChart"></canvas>
-                        </div>
+            <!-- Card: Total Terlambat -->
+            <div class="col-md-4">
+                <div class="card card-round text-white" style="background-color: #E43636;">
+                    <div class="card-body text-center">
+                        <h1 class="mb-0">{{ $lateReport['total_late'] ?? 0 }}</h1>
+                        <p class="mb-0">Pegawai Terlambat</p>
                     </div>
                 </div>
             </div>
+            <div class="col-md-4">
+                <div class="card card-round bg-black text-white">
+                    <div class="card-body text-center">
+                        <h1 class="mb-0">{{ $lateReport['total_late'] ?? 0 }}</h1>
+                        <p class="mb-0">Pegawai Lembur</p>
+                    </div>
+                </div>
+            </div>
+
         </div>
+        <br>
 
         <!-- Tabel Pegawai -->
         <div class="row">
@@ -84,22 +81,37 @@
                     <div class="card-body">
                         <div class="table-responsive">
                             <table class="table table-hover">
-                                <thead class="table-secondary" style="text-align: center;">
+                                <thead class="table-secondary text-center">
                                     <tr>
+                                        <th>Profile</th>
                                         <th>Nama</th>
                                         <th>Jenis Cuti</th>
+                                        <th>Periode</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {{-- Loop through employees on leave --}}
-                                    @forelse ($employeesOnLeave as $employee)
+                                    @forelse ($timeOffReport['time_off_employees'] as $employee)
                                         <tr>
-                                            <td>{{ $employee['name'] }}</td>
-                                            <td style="text-align: center;">{{ $employee['leave_type'] }}</td>
+                                            {{-- <td>
+                                                @if ($employee['avatar'])
+                                                    <img src="{{ $employee['avatar'] }}"
+                                                        width="40"
+                                                        style="border-radius: 50%; margin-right: 10px; vertical-align: middle;">
+                                                @else
+                                                    <img src="../assets/img/default-avatar.png" alt="Avatar"
+                                                        width="40"
+                                                        style="border-radius: 50%; margin-right: 10px; vertical-align: middle;">
+                                                @endif
+
+                                            </td> --}}
+                                            <td><img src="{{ $employee['avatar'] }}" alt="{{ $employee['full_name'] }}" width="50" style="border-radius: 50%; vertical-align: middle;"></td>
+                                            <td>{{ $employee['full_name'] }}</td>
+                                            <td style="text-align: center;">{{ $employee['timeoff_name'] }}</td>
+                                            <td style="text-align: center;">{{ $employee['schedule_date'] }}</td>
                                         </tr>
                                     @empty
                                         <tr>
-                                            <td colspan="2" class="text-center">Tidak ada pegawai cuti</td>
+                                            <td colspan="3" class="text-center">Tidak ada pegawai cuti</td>
                                         </tr>
                                     @endforelse
                                 </tbody>
@@ -109,67 +121,38 @@
                 </div>
             </div>
 
-            <!-- Late in / Early out -->
+            <!-- Pegawai Terlambat -->
             <div class="col-md-6">
                 <div class="card card-round">
                     <div class="card-header">
-                        <div class="card-title">Late in / Early out</div>
+                        <div class="card-title">Pegawai Terlambat</div>
                     </div>
                     <div class="card-body">
                         <div class="table-responsive">
                             <table class="table table-hover">
-                                <thead class="table-secondary" style="text-align: center;">
+                                <thead class="table-secondary">
                                     <tr>
+                                        <th>Profile</th>
                                         <th>Nama</th>
-                                        <th>Unit Kerja</th>
+                                        <th>Shift</th>
+                                        <th>Telat (menit)</th>
                                         <th>Waktu Masuk</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    @forelse ($lateEmployees as $employee)
+                                    @forelse ($lateReport['late_employees'] as $employee)
                                         <tr>
-                                            <td>{{ $employee['name'] }}</td>
-                                            <td>{{ $employee['unit'] }}</td>
-                                            <td style="text-align: center;">{{ $employee['arrival_time'] }}</td>
+                                            <td><img src="{{ $employee['avatar'] }}" alt="{{ $employee['full_name'] }}" width="50" style="border-radius: 50%; vertical-align: middle;"></td>
+                                            <td>{{ $employee['full_name'] }}</td>
+                                            <td>{{ $employee['shift_name'] }}</td>
+                                            <td style="text-align: center;">{{ $employee['late_in'] }}</td>
+                                            <td style="text-align: center;">
+                                                {{ $employee['clock_in'] ? \Carbon\Carbon::parse($employee['clock_in'])->format('H:i') : '-' }}
+                                            </td>
                                         </tr>
                                     @empty
                                         <tr>
-                                            <td colspan="3" class="text-center">Tidak ada Late in / Early out</td>
-                                        </tr>
-                                    @endforelse
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Pegawai Dinas -->
-            <div class="col-md-12">
-                <div class="card card-round">
-                    <div class="card-header">
-                        <div class="card-title">Pegawai Dinas</div>
-                    </div>
-                    <div class="card-body">
-                        <div class="table-responsive">
-                            <table class="table table-hover">
-                                <thead class="table-secondary" style="text-align: center;">
-                                    <tr>
-                                        <th>Nama</th>
-                                        <th>Unit Kerja</th>
-                                        <th>Waktu Masuk</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @forelse ($lateEmployees as $employee)
-                                        <tr>
-                                            <td>{{ $employee['name'] }}</td>
-                                            <td>{{ $employee['unit'] }}</td>
-                                            <td style="text-align: center;">{{ $employee['arrival_time'] }}</td>
-                                        </tr>
-                                    @empty
-                                        <tr>
-                                            <td colspan="3" class="text-center">Tidak ada pegawai telat</td>
+                                            <td colspan="4" class="text-center">Tidak ada pegawai terlambat</td>
                                         </tr>
                                     @endforelse
                                 </tbody>
@@ -180,61 +163,69 @@
             </div>
         </div>
     </div>
+
     @push('scripts')
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
         <script>
-            // Tunggu DOM sepenuhnya siap
             document.addEventListener("DOMContentLoaded", function() {
                 // Data dari Blade
                 const employeeDistribution = @json($employeeDistribution);
                 const attendanceData = @json($attendanceChart);
 
                 // Ambil konteks canvas
-                const ctx1 = document.getElementById('employeeDistributionChart').getContext('2d');
-                const ctx2 = document.getElementById('attendanceChart').getContext('2d');
+                const ctx1 = document.getElementById('employeeDistributionChart');
+                const ctx2 = document.getElementById('attendanceChart');
 
                 // Chart 1: Distribusi Pegawai
-                new Chart(ctx1, {
-                    type: 'doughnut',
-                    data: {
-                        labels: Object.keys(employeeDistribution),
-                        datasets: [{
-                            data: Object.values(employeeDistribution),
-                            backgroundColor: [
-                                '#FF6384', '#36A2EB', '#FFCE56',
-                                '#4BC0C0', '#9966FF', '#F7464A',
-                                '#46BFBD', '#FDB45C', '#949FB1'
-                            ],
-                        }]
-                    },
-                    options: {
-                        responsive: true,
-                        plugins: {
-                            legend: {
-                                position: 'bottom',
+                if (ctx1) {
+                    new Chart(ctx1, {
+                        type: 'doughnut',
+                        data: {
+                            labels: Object.keys(employeeDistribution),
+                            datasets: [{
+                                label: '# of Employees',
+                                data: Object.values(employeeDistribution),
+                                backgroundColor: [
+                                    '#FF6384', '#36A2EB', '#FFCE56',
+                                    '#4BC0C0', '#9966FF', '#F7464A',
+                                    '#46BFBD', '#FDB45C', '#949FB1'
+                                ],
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            plugins: {
+                                legend: {
+                                    position: 'bottom',
+                                }
                             }
                         }
-                    }
-                });
+                    });
+                }
 
                 // Chart 2: Presensi
-                new Chart(ctx2, {
-                    type: 'pie',
-                    data: {
-                        labels: Object.keys(attendanceData),
-                        datasets: [{
-                            data: Object.values(attendanceData),
-                            backgroundColor: ['#6FD195', '#5279CE'],
-                        }]
-                    },
-                    options: {
-                        responsive: true,
-                        plugins: {
-                            legend: {
-                                position: 'bottom',
+                if (ctx2) {
+                    new Chart(ctx2, {
+                        type: 'pie',
+                        data: {
+                            labels: Object.keys(attendanceData),
+                            datasets: [{
+                                label: '# of Employees',
+                                data: Object.values(attendanceData),
+                                backgroundColor: ['#6FD195', '#5279CE'],
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            plugins: {
+                                legend: {
+                                    position: 'bottom',
+                                }
                             }
                         }
-                    }
-                });
+                    });
+                }
             });
         </script>
-    @endsection
+    @endpush
+@endsection

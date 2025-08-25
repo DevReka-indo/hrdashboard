@@ -10,10 +10,12 @@ return new class extends Migration
     {
         Schema::create('employees', function (Blueprint $table) {
             $table->id();
-            $table->string('employee_id')->unique(); // ID unik dari Talenta
+            $table->string('user_id')->unique();
+            $table->string('employee_id'); // ID unik dari Talenta
             $table->string('first_name');
             $table->string('last_name')->nullable();
             $table->string('email');
+            $table->string('phone')->nullable();
             $table->string('job_position');
             $table->string('organization_name');
             $table->string('employment_status');
