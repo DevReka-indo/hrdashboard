@@ -6,7 +6,7 @@ Integrated Human Resource Information System with informative dashboard(we hope)
 ## Contributing
 
 IT REKAINDO 
-(Development Team; [Faishal A](github.com/faishalabiy); [Fajar Budhi H](github.com/BudHand))
+(Development Team; [Faishal A](https://github.com/faishalabiy); [Fajar Budhi H](https://github.com/BudHand))
 PT REKAINDO GLOBAL JASA
 
 ## POSTMAN API Documentation
