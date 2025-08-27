@@ -48,7 +48,7 @@ class TestController extends Controller
 
         $page = $request->get('page', 1);
         $limit = $request->get('limit', 50);
-        $date = $request->get('date', now()->format('Y-m-d')); // opsional
+        $date = $request->get('date', now()->format('d-m-Y')); // opsional
 
         try {
             $result = $this->attendance->getLateReport($page, $limit, $date);
@@ -103,7 +103,7 @@ class TestController extends Controller
     {
         // Ambil data lembur dari service
         $overtimeReport = $this->overtime->getOvertimeReport();
-        $timeOffReport = $this->timeOff->getTimeOffReport();
+        $timeOffReport = $this->timeOff->getAllTimeOff();
         $lateReport = $this->late->getLateReport();
         $talentaReport = $this->talenta->getAllEmployees();
         dd([

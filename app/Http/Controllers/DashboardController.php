@@ -29,8 +29,9 @@ class DashboardController extends Controller
         try {
             // Ambil data lembur dari service
             // $overtimeReport = $this->overtime->getOvertimeReport();
-            $timeOffReport = $this->timeOff->getTimeOffReport();
+            $timeOffReport = $this->timeOff->getAllTimeOff();
             $lateReport = $this->late->getLateReport();
+            $overtimeReport = $this->overtime->getOvertimeReport();
 
             // Pastikan data timeOffReport ada
             $timeOffEmployees = $timeOffReport['time_off_employees'] ?? [];
@@ -47,6 +48,7 @@ class DashboardController extends Controller
                 'lateReport' => $lateReport,
                 'employeeDistribution' => $employeeDistribution,
                 'attendanceChart' => $attendanceData,
+                'overtimeReport' => $overtimeReport,
             ]);
         } catch (\Exception $e) {
 
@@ -55,6 +57,7 @@ class DashboardController extends Controller
                 'lateReport' => ['late_employees' => [], 'total_late' => 0, 'pagination' => null],
                 'employeeDistribution' => [],
                 'attendanceChart' => ['Hadir' => 0, 'Cuti' => 0],
+                'overtimeReport' => ['overtime_employees' => [], 'total_overtime' => 0, 'pagination' => null],
                 'error' => $e->getMessage(),
             ]);
         }

@@ -20,7 +20,7 @@ return new class extends Migration
             $table->string('first_name');
             $table->string('last_name')->nullable();
             $table->string('email')->unique();
-            $table->string('nik')->nullable()->unique(); // KTP
+            $table->string('nik')->nullable()->nullable(); // KTP
             $table->string('mobile_phone')->nullable();
             $table->string('gender')->nullable();
 

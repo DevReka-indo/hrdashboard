@@ -16,6 +16,45 @@ class TimeOffService
         $this -> apiService = $apiService;
     }
 
+    public function getAllTimeOff($date = null)
+    {
+        $report = $this->getTimeOffReport(1, 50, $date);
+        $cim = $this->getTimeOffCIM(1, 50, $date);
+
+        $mergedEmployees = array_merge(
+            $report['time_off_employees'],
+            $cim['time_off_employees']
+        );
+
+        if ($report['http_response']['success'] && $cim['http_response']['success']) {
+            $response = [
+                'success' => true,
+                'status' => 200,
+                'message' => 'Successfully get Time-Off report',
+            ];
+        } else {
+            $response = [
+                'success' => false,
+                'status' => 500,
+                'message' => 'Failed to get attendance summary report',
+            ];
+        }
+
+        $uniqueEmployees = collect($mergedEmployees)
+            ->keyBy('user_id')
+            ->values()
+            ->toArray();
+
+        $pagination = $report['pagination'] ?? null;
+
+        return [
+            'http_response' => $response,
+            'time_off_employees' => $uniqueEmployees,
+            'total_time_off' => count($uniqueEmployees),
+            'pagination' => $pagination,
+        ];
+    }
+
     public function getTimeOffReport($page = 1, $limit = 50, $date = null)
     {
         $date = $date ?? now()->format('Y-m-d');
@@ -43,22 +82,69 @@ class TimeOffService
         $pagination = $response['data']['data']['pagination'] ?? null;
 
         if (!empty($data)) {
-            // Ambil semua user_id dari data
+
             $userIds = array_column($data, 'user_id');
 
-            // Ambil avatar dari database
             $avatars = Employee::whereIn('user_id', $userIds)
-                ->pluck('avatar', 'user_id'); // [user_id => avatar]
+                ->pluck('avatar', 'user_id'); // [user_id => avatar (db)]
 
-            // Tambahkan avatar ke setiap karyawan
+
             $data = array_map(function ($employee) use ($avatars) {
                 $userId = $employee['user_id'];
-                $employee['avatar'] = $avatars->get($userId) ?? null; // tambahkan avatar
+                $employee['avatar'] = $avatars->get($userId) ?? null; // merge avatar data
                 return $employee;
             }, $data);
         }
 
         return [
+            'http_response' => $response,
+            'time_off_employees' => $data ?? [],
+            'total_time_off' => count($data),
+            'pagination' => $pagination,
+        ];
+    }
+
+    public function getTimeOffCIM($page = 1, $limit = 50, $date = null)
+    {
+        $date = $date ?? now()->format('Y-m-d');
+
+        $query = array_filter([
+            'limit'    => min($limit, 50),
+            'page'     => $page,
+            'date'     => $date,
+            'sort'     => 'clock_in',
+            'order'    => 'asc',
+            'timeoff_id' => '114,81924',
+        ]);
+
+        $uri = '/v2/talenta/v3/attendance/summary-report?' . http_build_query($query);
+
+        Log::info('Talenta Attendance API Request', ['uri' => $uri]);
+
+        $response = $this->apiService->request('GET', $uri);
+
+        if (!($response['success'] ?? false)) {
+            throw new \Exception($response['message'] ?? 'Failed to fetch Time Off report');
+        }
+
+        $data = $response['data']['data']['summary_attendance_report'] ?? [];
+        $pagination = $response['data']['data']['pagination'] ?? null;
+
+        if (!empty($data)) { //merge avatar data
+            $userIds = array_column($data, 'user_id');
+
+            $avatars = Employee::whereIn('user_id', $userIds)
+                ->pluck('avatar', 'user_id');
+
+            $data = array_map(function ($employee) use ($avatars) {
+                $userId = $employee['user_id'];
+                $employee['avatar'] = $avatars->get($userId) ?? null;
+                return $employee;
+            }, $data);
+        }
+
+        return [
+            'http_response' => $response,
             'time_off_employees' => $data ?? [],
             'total_time_off' => count($data),
             'pagination' => $pagination,

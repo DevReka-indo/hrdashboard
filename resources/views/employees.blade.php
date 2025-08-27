@@ -18,21 +18,21 @@
 
         <!-- Navigation Buttons -->
         <div class="row">
-            <div class="col-md-12 text-center">
-                <div class="btn-group btn-group-lg" role="group">
-                    <a href="{{ route('dashboard') }}" class="btn btn-primary btn-round px-5 me-2">
+            <div class="col-md-6 ms-auto me-auto text-center">
+                <p class="demo">
+                    <button type="button" class="btn btn-secondary btn-round w-180 px-5 me-2"
+                        onclick="location.href='{{ route('dashboard') }}'">
                         <i class="fas fa-home"></i> Dashboard
-                    </a>
-                    <a href="{{ route('dinas') }}" class="btn btn-black btn-round px-5 me-2">
+                    </button>
+                    <button type="button" class="btn btn-black btn-round w-180 px-5 me-2"
+                        onclick="location.href='{{ route('dinas') }}'">
                         <i class="fas fa-briefcase"></i> Pegawai Dinas
-                    </a>
-                    <a href="{{ route('demographics') }}" class="btn btn-info btn-round px-5 me-2">
+                    </button>
+                    <button type="button" class="btn btn-info btn-round w-180 px-5 me-2"
+                        onclick="location.href='{{ route('demographics') }}'">
                         <i class="fas fa-users"></i> Demografi Pegawai
-                    </a>
-                    <a href="{{ route('overtime') }}" class="btn btn-success btn-round px-5">
-                        <i class="fas fa-clock"></i> Lembur
-                    </a>
-                </div>
+                    </button>
+                </p>
             </div>
         </div>
 
@@ -344,79 +344,80 @@
         </div>
 
 
-    @push('scripts')
-        <script>
-            document.addEventListener('DOMContentLoaded', function() {
-                const employeeDetailModal = document.getElementById('employeeDetailModal');
-                employeeDetailModal.addEventListener('show.bs.modal', function(event) {
-                    const button = event.relatedTarget;
-                    const employee = JSON.parse(button.getAttribute('data-employee'));
+        @push('scripts')
+            <script>
+                document.addEventListener('DOMContentLoaded', function() {
+                    const employeeDetailModal = document.getElementById('employeeDetailModal');
+                    employeeDetailModal.addEventListener('show.bs.modal', function(event) {
+                        const button = event.relatedTarget;
+                        const employee = JSON.parse(button.getAttribute('data-employee'));
 
-                    // Ambil data dari employee
-                    const personal = employee.personal || {};
-                    const employment = employee.employment || {};
-                    const accessRole = employee.access_role || {};
+                        // Ambil data dari employee
+                        const personal = employee.personal || {};
+                        const employment = employee.employment || {};
+                        const accessRole = employee.access_role || {};
 
-                    // Set data ke modal
-                    const fullName = `${personal.first_name || ''} ${personal.last_name || ''}`.trim();
-                    document.getElementById('employeeFullName').textContent = fullName;
-                    document.getElementById('employeeIdPersonal').textContent = `ID: ${employment.employee_id || '-'}`;
+                        // Set data ke modal
+                        const fullName = `${personal.first_name || ''} ${personal.last_name || ''}`.trim();
+                        document.getElementById('employeeFullName').textContent = fullName;
+                        document.getElementById('employeeIdPersonal').textContent =
+                            `ID: ${employment.employee_id || '-'}`;
 
-                    // Set avatar
-                    // Dalam event 'show.bs.modal'
-                    const avatarImg = document.getElementById('employeeAvatar');
-                    if (personal.avatar) {
-                        avatarImg.src = personal.avatar;
-                        avatarImg.classList.remove('d-none');
-                        document.getElementById('avatarInitials').classList.add('d-none');
-                    } else {
-                        avatarImg.classList.add('d-none');
-                        document.getElementById('avatarInitials').classList.remove('d-none');
-                        document.getElementById('avatarInitials').textContent = fullName ? fullName.charAt(0)
-                            .toUpperCase() : 'N';
-                    }
+                        // Set avatar
+                        // Dalam event 'show.bs.modal'
+                        const avatarImg = document.getElementById('employeeAvatar');
+                        if (personal.avatar) {
+                            avatarImg.src = personal.avatar;
+                            avatarImg.classList.remove('d-none');
+                            document.getElementById('avatarInitials').classList.add('d-none');
+                        } else {
+                            avatarImg.classList.add('d-none');
+                            document.getElementById('avatarInitials').classList.remove('d-none');
+                            document.getElementById('avatarInitials').textContent = fullName ? fullName.charAt(0)
+                                .toUpperCase() : 'N';
+                        }
 
-                    // Set personal info
-                    document.getElementById('personalFullName').textContent = fullName || '-';
-                    document.getElementById('personalEmail').textContent = personal.email || '-';
-                    document.getElementById('personalPhone').textContent = personal.mobile_phone || '-';
-                    document.getElementById('personalAddress').textContent = personal.address || '-';
-                    document.getElementById('personalBirthDate').textContent = personal.birth_date ? new Date(
-                        personal.birth_date).toLocaleDateString('id-ID', {
-                        day: 'numeric',
-                        month: 'long',
-                        year: 'numeric'
-                    }) : '-';
-                    document.getElementById('personalGender').textContent = personal.gender || '-';
-                    document.getElementById('personalReligion').textContent = personal.religion || '-';
-                    document.getElementById('personalMaritalStatus').textContent = personal.marital_status ||
-                        '-';
+                        // Set personal info
+                        document.getElementById('personalFullName').textContent = fullName || '-';
+                        document.getElementById('personalEmail').textContent = personal.email || '-';
+                        document.getElementById('personalPhone').textContent = personal.mobile_phone || '-';
+                        document.getElementById('personalAddress').textContent = personal.address || '-';
+                        document.getElementById('personalBirthDate').textContent = personal.birth_date ? new Date(
+                            personal.birth_date).toLocaleDateString('id-ID', {
+                            day: 'numeric',
+                            month: 'long',
+                            year: 'numeric'
+                        }) : '-';
+                        document.getElementById('personalGender').textContent = personal.gender || '-';
+                        document.getElementById('personalReligion').textContent = personal.religion || '-';
+                        document.getElementById('personalMaritalStatus').textContent = personal.marital_status ||
+                            '-';
 
-                    // Set job info
-                    document.getElementById('employeeId').textContent = `${employment.employee_id || '-'}`;
-                    document.getElementById('jobPosition').textContent = employment.job_position || '-';
-                    document.getElementById('organizationName').textContent = employment.organization_name ||
-                        '-';
-                    document.getElementById('lengthOfService').textContent = employment.length_of_service ||
-                        '-';
-                    document.getElementById('joinDate').textContent = employment.join_date ? new Date(employment
-                        .join_date).toLocaleDateString('id-ID', {
-                        day: 'numeric',
-                        month: 'long',
-                        year: 'numeric'
-                    }) : '-';
-                    document.getElementById('employmentStatus').textContent = employment.employment_status ||
-                        'Unknown';
-                    document.getElementById('employmentStatus').className =
-                        `badge bg-${employment.employment_status === 'Permanent' ? 'primary' : 'success'}`;
+                        // Set job info
+                        document.getElementById('employeeId').textContent = `${employment.employee_id || '-'}`;
+                        document.getElementById('jobPosition').textContent = employment.job_position || '-';
+                        document.getElementById('organizationName').textContent = employment.organization_name ||
+                            '-';
+                        document.getElementById('lengthOfService').textContent = employment.length_of_service ||
+                            '-';
+                        document.getElementById('joinDate').textContent = employment.join_date ? new Date(employment
+                            .join_date).toLocaleDateString('id-ID', {
+                            day: 'numeric',
+                            month: 'long',
+                            year: 'numeric'
+                        }) : '-';
+                        document.getElementById('employmentStatus').textContent = employment.employment_status ||
+                            'Unknown';
+                        document.getElementById('employmentStatus').className =
+                            `badge bg-${employment.employment_status === 'Permanent' ? 'primary' : 'success'}`;
 
-                    // Set KTP info
-                    document.getElementById('identityNumber').textContent = personal.identity_number || '-';
-                    document.getElementById('identityType').textContent = personal.identity_type || '-';
-                    document.getElementById('expiredDateIdentity').textContent = personal
-                        .expired_date_identity_id || '-';
+                        // Set KTP info
+                        document.getElementById('identityNumber').textContent = personal.identity_number || '-';
+                        document.getElementById('identityType').textContent = personal.identity_type || '-';
+                        document.getElementById('expiredDateIdentity').textContent = personal
+                            .expired_date_identity_id || '-';
+                    });
                 });
-            });
-        </script>
-    @endpush
-@endsection
+            </script>
+        @endpush
+    @endsection

@@ -49,8 +49,8 @@ Route::get('/sync-employees', function () {
     }
 });
 
-//Route::get('/test-talenta', function () {
-//    $service = app(\App\Services\TimeOffService::class);
-//    $result = $service->getTimeOffReport();
-//    dd($result);
-//});
+Route::get('/test-talenta', function () {
+    $service = app(\App\Services\TimeOffService::class);
+    $result = $service->getAllTimeOff();
+    dd($result);
+});

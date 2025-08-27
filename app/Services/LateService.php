@@ -46,21 +46,20 @@ class LateService
         });
 
         if(!empty($filteredLateEmployees)) {
-            // Ambil semua user_id dari data
             $userIds = array_column($filteredLateEmployees, 'user_id');
 
-            // Ambil avatar dari database
             $avatars = Employee::whereIn('user_id', $userIds)
-                ->pluck('avatar', 'user_id'); // [user_id => avatar]
+                ->pluck('avatar', 'user_id');
 
             $filteredLateEmployees = array_map(function ($employee) use ($avatars) {
                 $userId = $employee['user_id'];
-                $employee['avatar'] = $avatars->get($userId) ?? null; // tambahkan avatar
+                $employee['avatar'] = $avatars->get($userId) ?? null;
                 return $employee;
             }, $filteredLateEmployees);
         }
 
         return [
+            'http_response' => $response,
             'late_employees' => $filteredLateEmployees ?? [],
             'total_late' => count($filteredLateEmployees),
             'pagination' => $response['data']['data']['pagination'] ?? null,

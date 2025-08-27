@@ -18,21 +18,21 @@
 
         <!-- Navigation Buttons -->
         <div class="row">
-            <div class="col-md-12 text-center">
-                <div class="btn-group btn-group-lg" role="group">
-                    <a href="{{ route('dashboard') }}" class="btn btn-primary btn-round px-5 me-2">
+            <div class="col-md-6 ms-auto me-auto text-center">
+                <p class="demo">
+                    <button type="button" class="btn btn-secondary btn-round w-180 px-5 me-2"
+                        onclick="location.href='{{ route('dashboard') }}'">
                         <i class="fas fa-home"></i> Dashboard
-                    </a>
-                    <a href="{{ route('dinas') }}" class="btn btn-black btn-round px-5 me-2">
+                    </button>
+                    <button type="button" class="btn btn-black btn-round w-180 px-5 me-2"
+                        onclick="location.href='{{ route('dinas') }}'">
                         <i class="fas fa-briefcase"></i> Pegawai Dinas
-                    </a>
-                    <a href="{{ route('employees') }}" class="btn btn-info btn-round px-5 me-2">
-                        <i class="fas fa-users"></i> Data Pegawai
-                    </a>
-                    <a href="{{ route('overtime') }}" class="btn btn-success btn-round px-5">
-                        <i class="fas fa-clock"></i> Lembur
-                    </a>
-                </div>
+                    </button>
+                    {{-- <button type="button" class="btn btn-success btn-round w-180 px-5 me-2"
+                        onclick="location.href='{{ route('employees') }}'">
+                        <i class="fas fa-id-card"></i> Data Pegawai
+                    </button> --}}
+                </p>
             </div>
         </div>
 

@@ -29,6 +29,9 @@ class Employee extends Model
         'branch',
         'join_date',
         'avatar',
+        'education_degree',
+        'institution_name',
+        'majors',
     ];
 
     protected $dates = [

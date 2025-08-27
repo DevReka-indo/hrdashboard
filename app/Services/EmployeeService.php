@@ -6,6 +6,7 @@ use GuzzleHttp\Client;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use App\Models\Employee;
+use Illuminate\Support\Arr;
 
 class EmployeeService
 {
@@ -153,6 +154,7 @@ class EmployeeService
                 return $this->fetchAllEmployeesFromApi();
             });
         }
+        // dd($this->fetchAllEmployeesFromApi());
 
         return $this->fetchAllEmployeesFromApi();
     }
@@ -167,17 +169,36 @@ class EmployeeService
             $result = $this->getEmployees($page, $perPage);
             $employees = $result['employees'] ?? [];
 
-
             foreach ($employees as $emp) {
-
                 $employment = $emp['employment'] ?? [];
                 $personal = $emp['personal'] ?? [];
 
-                 $userId = $emp['user_id'] ?? null;
+                $education = $emp['education']['formal_education_history'] ?? [];
+
+                $educationHistories = $emp['education']['formal_education_history'] ?? [];
+
+                // Ambil pendidikan terakhir (berdasarkan tahun selesai) atau yang paling tinggi
+                usort($educationHistories, function ($a, $b) {
+                    // Prioritas: tahun lulus terbaru
+                    $yearA = $a['year_to'] ?? 0;
+                    $yearB = $b['year_to'] ?? 0;
+                    return $yearB <=> $yearA;
+                });
+
+                $latestEducation = !empty($educationHistories) ? $educationHistories[0] : null;
+
+                $userId = $emp['user_id'] ?? null;
                 if (!$userId) {
                     Log::warning('Employee skipped: no user_id', ['data' => $emp]);
                     continue;
                 }
+                Log::info('💾 Data akan disimpan ke Employee', [
+                    'user_id' => $userId,
+                    'education_degree' => $latestEducation['education_degree'] ?? null,
+                    'institution_name' => $latestEducation['institution_name'] ?? null,
+                    'majors' => $latestEducation['majors'] ?? null,
+                    'raw_education' => $educationHistories, // seluruh array
+                ]);
 
                 // Simpan atau update ke database
                 Employee::updateOrCreate(
@@ -187,7 +208,7 @@ class EmployeeService
                         'first_name' => $personal['first_name'] ?? 'Unknown',
                         'last_name' => $personal['last_name'] ?? null,
                         'email' => $personal['email'] ?? 'no-email-' . $userId . '@company.com',
-                        'nik' => $personal['nik'] ?? $personal['identity_number'] ?? null,
+                        'nik' => $personal['nik'] ?? ($personal['identity_number'] ?? null),
                         'mobile_phone' => $personal['mobile_phone'] ?? null,
                         'gender' => $personal['gender'] ?? null,
                         'position' => $employment['job_position'] ?? 'Not Assigned',
@@ -197,7 +218,11 @@ class EmployeeService
                         'branch' => $employment['branch'] ?? null,
                         'join_date' => $employment['join_date'] ?? null,
                         'avatar' => $personal['avatar'] ?? null,
-                    ]
+
+                        'education_degree' => $latestEducation['education_degree'] ?? null,
+                        'institution_name' => $latestEducation['institution_name'] ?? null,
+                        'majors' => $latestEducation['majors'] ?? null,
+                    ],
                 );
 
                 $allEmployees[] = $emp; // tetap kembalikan untuk proses lain
@@ -208,7 +233,7 @@ class EmployeeService
             $fetched = count($allEmployees);
 
             $page++;
-        } while ($fetched < $total && $page <= 10);
+        } while ($fetched < $total && $page <= 20);
 
         return $allEmployees;
     }

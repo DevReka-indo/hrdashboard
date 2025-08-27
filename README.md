@@ -1,12 +1,13 @@
 <p align="center"><a href="https://ptrekaindo.co.id" target="_blank"><img src="[https://github.com/itrekaindo/HReka/blob/main/public/assets/img/LOGO%20REKA.png?raw=true]" width="400" alt="PT REKAINDO GLOBAL JASA Logo"></a></p>
 
 ## About HReka
-
+<p align="center">![LOGO REKA](public/assets/img/LOGO%20REKA.png)</p>
 Integrated Human Resource Information System with informative dashboard(we hope), connected with live attendance feature from Talenta Apps by MEKARI. 
 
 ## Contributing
 
-IT REKAINDO (Development Team; Faishal A; Fajar Budhi H)
+IT REKAINDO 
+(Development Team; [Faishal A](github.com/faishalabiy); [Fajar Budhi H](github.com/BudHand))
 PT REKAINDO GLOBAL JASA
 
 ## POSTMAN API Documentation
