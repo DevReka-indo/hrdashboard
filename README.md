@@ -1,7 +1,6 @@
-<p align="center"><a href="https://ptrekaindo.co.id" target="_blank"><img src="[https://github.com/itrekaindo/HReka/blob/main/public/assets/img/LOGO%20REKA.png?raw=true]" width="400" alt="PT REKAINDO GLOBAL JASA Logo"></a></p>
+![LOGO REKA](public/assets/img/LOGO%20REKA.png)
 
 ## About HReka
-![LOGO REKA](public/assets/img/LOGO%20REKA.png)
 Integrated Human Resource Information System with informative dashboard(we hope), connected with live attendance feature from Talenta Apps by MEKARI. 
 
 ## Contributing
