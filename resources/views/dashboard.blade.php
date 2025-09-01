@@ -47,7 +47,7 @@
             <div class="col-md-6 ms-auto me-auto text-center">
                 <p class="demo">
                     <button type="button" class="btn btn-black btn-round w-180 px-5 me-2"
-                        onclick="location.href='{{ route('dinas') }}'">
+                        onclick="location.href='{{ route('login.pin') }}'">
                         <i class="fas fa-briefcase"></i> Pegawai Dinas
                     </button>
                     <button type="button" class="btn btn-info btn-round w-180 px-5 me-2"
@@ -675,63 +675,7 @@
                     });
                 });
 
-                // Data untuk chart (sama seperti sebelumnya)
-                const employeeDistribution = @json($employeeDistribution);
-                const attendanceData = @json($attendanceChart);
-
-                // Ambil konteks canvas
-                const ctx1 = document.getElementById('employeeDistributionChart');
-                const ctx2 = document.getElementById('attendanceChart');
-
-                // Chart 1: Distribusi Pegawai
-                if (ctx1) {
-                    new Chart(ctx1, {
-                        type: 'doughnut',
-                        data: {
-                            labels: Object.keys(employeeDistribution),
-                            datasets: [{
-                                label: '# of Employees',
-                                data: Object.values(employeeDistribution),
-                                backgroundColor: [
-                                    '#FF6384', '#36A2EB', '#FFCE56',
-                                    '#4BC0C0', '#9966FF', '#F7464A',
-                                    '#46BFBD', '#FDB45C', '#949FB1'
-                                ],
-                            }]
-                        },
-                        options: {
-                            responsive: true,
-                            plugins: {
-                                legend: {
-                                    position: 'bottom',
-                                }
-                            }
-                        }
-                    });
-                }
-
-                // Chart 2: Presensi
-                if (ctx2) {
-                    new Chart(ctx2, {
-                        type: 'pie',
-                        data: {
-                            labels: Object.keys(attendanceData),
-                            datasets: [{
-                                label: '# of Employees',
-                                data: Object.values(attendanceData),
-                                backgroundColor: ['#6FD195', '#5279CE'],
-                            }]
-                        },
-                        options: {
-                            responsive: true,
-                            plugins: {
-                                legend: {
-                                    position: 'bottom',
-                                }
-                            }
-                        }
-                    });
-                }
+                //
             });
         </script>
     @endpush

@@ -25,7 +25,7 @@
                         <i class="fas fa-home"></i> Dashboard
                     </button>
                     <button type="button" class="btn btn-black btn-round w-180 px-5 me-2"
-                        onclick="location.href='{{ route('dinas') }}'">
+                        onclick="location.href='{{ route('login.pin') }}'">
                         <i class="fas fa-briefcase"></i> Pegawai Dinas
                     </button>
                     {{-- <button type="button" class="btn btn-success btn-round w-180 px-5 me-2"

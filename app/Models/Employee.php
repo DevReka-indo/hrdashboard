@@ -13,32 +13,16 @@ class Employee extends Model
     public $incrementing = false; // karena user_id string, bukan auto-increment
     protected $keyType = 'string'; // string
 
-    protected $fillable = [
-        'user_id',
-        'employee_id',
-        'first_name',
-        'last_name',
-        'email',
-        'nik',
-        'mobile_phone',
-        'gender',
-        'position',
-        'department',
-        'employment_status',
-        'work_status',
-        'branch',
-        'join_date',
-        'avatar',
-        'education_degree',
-        'institution_name',
-        'majors',
-    ];
+    protected $fillable = ['user_id', 'employee_id', 'first_name', 'last_name', 'email', 'nik', 'mobile_phone', 'gender', 'position', 'department', 'employment_status', 'work_status', 'branch', 'join_date', 'avatar', 'education_degree', 'institution_name', 'majors'];
 
-    protected $dates = [
-        'join_date',
-        'created_at',
-        'updated_at',
-    ];
+    protected $dates = ['join_date', 'created_at', 'updated_at'];
+
+    protected $appends = ['full_name'];
+
+    // public function getFullNameAttribute()
+    // {
+    //     return $this->first_name . ' ' . $this->last_name;
+    // }
 
     // Atribut gabungan: full name
     public function getFullNameAttribute()

@@ -28,9 +28,9 @@ class TestController extends Controller
         $this->talenta = $talenta;
     }
 
-    public function index(): View
+    public function index()
     {
-        return view('test-late');
+        //
     }
 
     /**

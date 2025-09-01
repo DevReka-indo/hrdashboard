@@ -25,7 +25,7 @@ class LateService
             'page'     => $page,
             'date'     => $date,
             'sort'     => 'clock_in',
-            'order'    => 'asc',
+            'order'    => 'desc',
             'clock_in' => 'lci',
         ]);
 

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AuthDinasController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\DashboardController;
@@ -9,24 +10,49 @@ use App\Http\Controllers\Dinas;
 use App\Http\Controllers\DinasController;
 use App\Http\Controllers\TestController;
 use Illuminate\Support\Facades\App;
+use App\Http\Controllers\PinLoginController;
 
 // Route::get('/', function () {
 //     return view('welcome');
 // });
 
+Route::get('/login-pin', [PinLoginController::class, 'showLoginForm'])->name('login.pin');
+Route::post('/login-pin', [PinLoginController::class, 'login'])->name('login.pin.process');
+Route::post('/logout-pin', [PinLoginController::class, 'logout'])->name('logout.pin');
+
+// Lindungi route dengan middleware langsung (Laravel 12 style)
+Route::middleware([\App\Http\Middleware\PinAuth::class])->group(function () {
+    Route::get('/dinas', [DinasController::class, 'index'])->name('dinas');
+    Route::post('/dinas', [DinasController::class, 'store'])->name('dinas.store');
+    Route::get('/dinas/create', [DinasController::class, 'create'])->name('dinas.create');
+    Route::get('/dinas/{id}/edit', [DinasController::class, 'edit'])->name('dinas.edit');
+    Route::put('/dinas/{id}', [DinasController::class, 'update'])->name('dinas.update');
+    Route::delete('/dinas/{id}', [DinasController::class, 'destroy'])->name('dinas.destroy');
+    Route::get('/employee/{user_id}', [EmployeeController::class, 'show'])->name('employee.show');
+    Route::get('/data-pegawai', [EmployeeController::class, 'employees'])->name('employees');
+    Route::get('/record', [DinasController::class, 'record'])->name('record');
+    Route::post('/record/{id}/restore', [DinasController::class, 'restore'])->name('record.restore');
+    Route::delete('/record/{id}/force', [DinasController::class, 'forceDelete'])->name('record.forceDelete');
+});
+
 Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 Route::get('/lembur', [OvertimeController::class, 'index'])->name('overtime');
 Route::get('/demografi', [DemographicsController::class, 'index'])->name('demographics');
-Route::get('/data-pegawai', [EmployeeController::class, 'employees'])->name('employees');
-Route::get('/dinas', [DinasController::class, 'index'])->name('dinas');
 // Route::get('/employees', [EmployeeController::class, 'employees'])->name('employees');
 
+// Tambahkan di bagian routes
+// Route::get('/dinas', [DinasController::class, 'index'])->name('dinas');
+// Route::post('/dinas', [DinasController::class, 'store'])->name('dinas.store');
+// Route::get('/dinas/create', [DinasController::class, 'create'])->name('dinas.create');
+// Route::get('/dinas/{id}/edit', [DinasController::class, 'edit'])->name('dinas.edit');
+// Route::put('/dinas/{id}', [DinasController::class, 'update'])->name('dinas.update');
+// Route::delete('/dinas/{id}', [DinasController::class, 'destroy'])->name('dinas.destroy');
+// Route::get('/employee/{user_id}', [EmployeeController::class, 'show'])->name('employee.show');
 
 // TEST ROUTING
 Route::get('/test-controller', [EmployeeController::class, 'employees'])->name('test.controller');
 Route::get('/test-late', [TestController::class, 'late'])->name('test-late');
 Route::get('/test-api-all', [TestController::class, 'testApiAll'])->name('test-api-all');
-
 
 use App\Services\EmployeeService;
 
@@ -42,10 +68,13 @@ Route::get('/sync-employees', function () {
             'total_synced' => count($employees),
         ]);
     } catch (\Exception $e) {
-        return response()->json([
-            'message' => '❌ Sync gagal',
-            'error' => $e->getMessage(),
-        ], 500);
+        return response()->json(
+            [
+                'message' => '❌ Sync gagal',
+                'error' => $e->getMessage(),
+            ],
+            500,
+        );
     }
 });
 

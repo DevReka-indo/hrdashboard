@@ -51,7 +51,6 @@ class DashboardController extends Controller
                 'overtimeReport' => $overtimeReport,
             ]);
         } catch (\Exception $e) {
-
             return view('dashboard', [
                 'timeOffReport' => ['time_off_employees' => [], 'total_time_off' => 0, 'pagination' => null],
                 'lateReport' => ['late_employees' => [], 'total_late' => 0, 'pagination' => null],
