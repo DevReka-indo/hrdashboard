@@ -20,49 +20,58 @@ class LateService
     {
         $date = $date ?? now()->format('Y-m-d');
 
-        $query = array_filter([
-            'limit'    => min($limit, 50),
-            'page'     => $page,
-            'date'     => $date,
-            'sort'     => 'clock_in',
-            'order'    => 'desc',
-            'clock_in' => 'lci',
-        ]);
+        $allLateEmployees = [];
 
-        $uri = '/v2/talenta/v3/attendance/summary-report?' . http_build_query($query);
+        $currentPage = 1;
+        do {
+            $query = array_filter([
+                'limit'    => min($limit, 50),
+                'page'     => $currentPage,
+                'date'     => $date,
+                'sort'     => 'clock_in',
+                'order'    => 'desc',
+                'clock_in' => 'lci',
+            ]);
 
-        Log::info('Talenta Attendance API Request', ['uri' => $uri]);
+            $uri = '/v2/talenta/v3/attendance/summary-report?' . http_build_query($query);
 
-        $response = $this->apiService->request('GET', $uri);
+            Log::info('Talenta Attendance API Request', ['uri' => $uri]);
 
-        if (!($response['success'] ?? false)) {
-            throw new \Exception($response['message'] ?? 'Failed to fetch late attendance report');
-        }
+            $response = $this->apiService->request('GET', $uri);
 
-        //filter late_in > 0
-        $rawData = $response['data']['data']['summary_attendance_report'] ?? [];
-        $filteredLateEmployees = array_filter($rawData, function ($employee) {
-            return isset($employee['late_in']) && is_numeric($employee['late_in']) && $employee['late_in'] > 0;
-        });
+            if (!($response['success'] ?? false)) {
+                throw new \Exception($response['message'] ?? 'Failed to fetch late attendance report');
+            }
 
-        if(!empty($filteredLateEmployees)) {
-            $userIds = array_column($filteredLateEmployees, 'user_id');
+            $rawData = $response['data']['data']['summary_attendance_report'] ?? [];
+            $filteredLateEmployees = array_filter($rawData, function ($employee) {
+                return isset($employee['late_in']) && is_numeric($employee['late_in']) && $employee['late_in'] > 0;
+            });
 
-            $avatars = Employee::whereIn('user_id', $userIds)
-                ->pluck('avatar', 'user_id');
+            $allLateEmployees = array_merge($allLateEmployees, $filteredLateEmployees);
 
-            $filteredLateEmployees = array_map(function ($employee) use ($avatars) {
-                $userId = $employee['user_id'];
-                $employee['avatar'] = $avatars->get($userId) ?? null;
-                return $employee;
-            }, $filteredLateEmployees);
-        }
+            $pagination = $response['data']['data']['pagination'] ?? [];
+            $lastPage = $pagination['last_page'] ?? 1;
+
+            $currentPage++;
+        } while ($currentPage <= $lastPage);
+
+        $userIds = array_column($allLateEmployees, 'user_id');
+        $userIds = array_unique($userIds);
+
+        $avatars = Employee::whereIn('user_id', $userIds)
+            ->pluck('avatar', 'user_id');
+
+        $allLateEmployees = array_map(function ($employee) use ($avatars) {
+            $employee['avatar'] = $avatars->get($employee['user_id']) ?? null;
+            return $employee;
+        }, $allLateEmployees);
 
         return [
             'http_response' => $response,
-            'late_employees' => $filteredLateEmployees ?? [],
-            'total_late' => count($filteredLateEmployees),
-            'pagination' => $response['data']['data']['pagination'] ?? null,
+            'late_employees' => $allLateEmployees,
+            'total_late' => count($allLateEmployees),
+            'pagination' => $pagination,
         ];
     }
 

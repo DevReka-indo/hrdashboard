@@ -26,12 +26,20 @@ class DashboardController extends Controller
 
     public function index(Request $request): View
     {
+        $selectedDate = $request->input('date', now()->format('Y-m-d'));
+
         try {
-            // Ambil data lembur dari service
-            // $overtimeReport = $this->overtime->getOvertimeReport();
-            $timeOffReport = $this->timeOff->getAllTimeOff();
-            $lateReport = $this->late->getLateReport();
-            $overtimeReport = $this->overtime->getOvertimeReport();
+            $carbonDate = \Carbon\Carbon::parse($selectedDate);
+            $formattedDate = $carbonDate->format('Y-m-d');
+        } catch (\Exception $e) {
+            $formattedDate = now()->format('Y-m-d');
+        }
+
+        try {
+
+            $timeOffReport = $this->timeOff->getAllTimeOff($formattedDate);
+            $lateReport = $this->late->getLateReport(1, 50, $formattedDate);
+            $overtimeReport = $this->overtime->getOvertimeReport(1, 50, $formattedDate, true);
 
             // Pastikan data timeOffReport ada
             $timeOffEmployees = $timeOffReport['time_off_employees'] ?? [];
@@ -49,6 +57,7 @@ class DashboardController extends Controller
                 'employeeDistribution' => $employeeDistribution,
                 'attendanceChart' => $attendanceData,
                 'overtimeReport' => $overtimeReport,
+                'selectedDate' => $formattedDate,
             ]);
         } catch (\Exception $e) {
             return view('dashboard', [

@@ -11,6 +11,7 @@ use App\Http\Controllers\DinasController;
 use App\Http\Controllers\TestController;
 use Illuminate\Support\Facades\App;
 use App\Http\Controllers\PinLoginController;
+use App\Http\Controllers\ExportController;
 
 // Route::get('/', function () {
 //     return view('welcome');
@@ -26,6 +27,7 @@ Route::middleware([\App\Http\Middleware\PinAuth::class])->group(function () {
     Route::post('/dinas', [DinasController::class, 'store'])->name('dinas.store');
     Route::get('/dinas/create', [DinasController::class, 'create'])->name('dinas.create');
     Route::get('/dinas/{id}/edit', [DinasController::class, 'edit'])->name('dinas.edit');
+    Route::put('/dinas/bulk-update', [DinasController::class, 'bulkUpdate'])->name('dinas.bulkUpdate');
     Route::put('/dinas/{id}', [DinasController::class, 'update'])->name('dinas.update');
     Route::delete('/dinas/{id}', [DinasController::class, 'destroy'])->name('dinas.destroy');
     Route::get('/employee/{user_id}', [EmployeeController::class, 'show'])->name('employee.show');
@@ -33,11 +35,13 @@ Route::middleware([\App\Http\Middleware\PinAuth::class])->group(function () {
     Route::get('/record', [DinasController::class, 'record'])->name('record');
     Route::post('/record/{id}/restore', [DinasController::class, 'restore'])->name('record.restore');
     Route::delete('/record/{id}/force', [DinasController::class, 'forceDelete'])->name('record.forceDelete');
+    Route::get('/record/export', [DinasController::class, 'exportRecord'])->name('record.export');
 });
 
 Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 Route::get('/lembur', [OvertimeController::class, 'index'])->name('overtime');
 Route::get('/demografi', [DemographicsController::class, 'index'])->name('demographics');
+
 // Route::get('/employees', [EmployeeController::class, 'employees'])->name('employees');
 
 // Tambahkan di bagian routes
@@ -79,7 +83,7 @@ Route::get('/sync-employees', function () {
 });
 
 Route::get('/test-talenta', function () {
-    $service = app(\App\Services\TimeOffService::class);
-    $result = $service->getAllTimeOff();
+    $service = app(\App\Services\OvertimeService::class);
+    $result = $service->getOvertimeReport(1, 50, now()->format('Y-m-d'), true);
     dd($result);
 });

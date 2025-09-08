@@ -25,7 +25,7 @@ class TimeOffService
         $mergedEmployees = array_merge(
             $report['time_off_employees'],
             $cim['time_off_employees'],
-            $pending['time_off_employees_user_id']
+            $pending['time_off_employees']
         );
 
         if ($report['http_response']['success'] && $cim['http_response']['success']) {
@@ -184,15 +184,15 @@ class TimeOffService
             $userId = $request['user_id'];
             $userIds[] = $userId;
 
-        $timeOffDetails[$userId] = [
-            'policy_name'  => ($request['policy_name'] ?? '') . ' (Pending)',
-            'policy_code'  => $request['policy_code'] ?? null,
-            'start_date'   => $request['start_date'],
-            'end_date'     => $request['end_date'],
-            'request_type' => $request['request_type'],
-            'days'         => $request['days'],
-        ];
-    }
+            $timeOffDetails[$userId] = [
+                'policy_name'  => ($request['policy_name'] ?? '') . ' (Pending)',
+                'policy_code'  => $request['policy_code'] ?? null,
+                'start_date'   => $request['start_date'],
+                'end_date'     => $request['end_date'],
+                'request_type' => $request['request_type'],
+                'days'         => $request['days'],
+            ];
+        }
 
         return [
             'user_ids' => $userIds,
@@ -267,10 +267,63 @@ class TimeOffService
 
         return [
             'http_response' => $response,
-            'time_off_employees_user_id' => $data,
+            'time_off_employees' => $data,
             'total_time_off' => count($data),
             'pagination' => $pagination,
         ];
+    }
+
+    public function getTimeOffByDateRange($startDate, $endDate , $page = 1, $limit = 50)
+    {
+        $startDate = \Carbon\Carbon::parse($startDate)->format('Y-m-d');
+        $endDate   = \Carbon\Carbon::parse($endDate)->format('Y-m-d');
+
+        if ($startDate > $endDate) {
+            throw new \InvalidArgumentException('Start date tidak boleh melebihi end date.');
+        }
+
+        $query = array_filter([
+            'limit'       => min($limit, 50),
+            'page'        => $page,
+            'start_date'  => $startDate,
+            'end_date'    => $endDate,
+            'sort'        => 'clock_in',
+            'order'       => 'asc',
+            'timeoff_id'  => '81922,81923,117',
+        ]);
+
+        $uri = '/v2/talenta/v3/attendance/summary-report?' . http_build_query($query);
+
+        $response = $this->apiService->request('GET', $uri);
+
+        if (!($response['success'] ?? false)) {
+            throw new \Exception($response['message'] ?? 'Failed to fetch Time Off report');
+        }
+
+        $data = $response['data']['data']['summary_attendance_report'] ?? [];
+        $pagination = $response['data']['data']['pagination'] ?? null;
+
+        if (!empty($data)) {
+            $userIds = array_column($data, 'user_id');
+
+            $avatars = Employee::whereIn('user_id', $userIds)
+                ->pluck('avatar', 'user_id');
+
+            $data = array_map(function ($employee) use ($avatars) {
+                $userId = $employee['user_id'];
+                $employee['avatar'] = $avatars->get($userId) ?? null;
+                return $employee;
+            }, $data);
+        }
+
+        return [
+            'http_response' => $response,
+            'time_off_employees' => $data ?? [],
+            'total_time_off' => count($data),
+            'pagination' => $pagination,
+        ];
+
+
     }
 
 

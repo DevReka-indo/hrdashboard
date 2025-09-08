@@ -40,8 +40,16 @@
         <div class="row mt-4">
             <div class="col-md-12">
                 <div class="card card-round">
+                    <!-- Card Header -->
                     <div class="card-header d-flex justify-content-between align-items-center">
                         <div class="card-title flex-grow-1 text-center">Daftar Pegawai Dinas</div>
+                    </div>
+                    <!-- Group Edit and Record Dinas Buttons -->
+                    <div class="card-header d-flex justify-content-end align-items-center">
+                        <button type="button" class="btn btn-warning btn-round w-180 px-5 ms-2" id="bulkEditBtn"
+                            data-bs-toggle="modal" data-bs-target="#bulkEditModal" disabled>
+                            <i class="fas fa-edit"></i> Group Edit
+                        </button>
                         <button type="button" class="btn btn-black btn-round w-180 px-5 ms-2"
                             onclick="location.href='{{ route('record') }}'">
                             <i class="far fa-file-archive"></i> Record Dinas
@@ -51,15 +59,44 @@
                             <i class="fas fa-plus"></i> Tambah Dinas
                         </button>
                     </div>
+                    <!-- Filter Form -->
+                    <div class="card-header d-flex justify-content-center align-items-center">
+                        <form method="GET" action="{{ route('dinas') }}" class="row g-3 mb-3">
+                            <div class="col-md-4">
+                                <label for="project" class="form-label">Filter Project</label>
+                                <input type="text" name="project" id="project" value="{{ request('project') }}"
+                                    class="form-control" placeholder="Cari project...">
+                            </div>
+                            <div class="col-md-3">
+                                <label for="start_date" class="form-label">Tanggal Berangkat (Dari)</label>
+                                <input type="date" name="start_date" id="start_date" value="{{ request('start_date') }}"
+                                    class="form-control">
+                            </div>
+                            <div class="col-md-3">
+                                <label for="end_date" class="form-label">Tanggal Pulang (Sampai)</label>
+                                <input type="date" name="end_date" id="end_date" value="{{ request('end_date') }}"
+                                    class="form-control">
+                            </div>
+                            <div class="col-md-2 d-flex align-items-end">
+                                <button type="submit" class="btn btn-primary w-100">Filter</button>
+                            </div>
+                            <a href="{{ route('dinas') }}" class="btn btn-secondary">Reset</a>
+                        </form>
+                    </div>
+                    <!-- Card Body with Table -->
                     <div class="card-body">
                         <div class="table-responsive">
                             <table class="table table-hover table-head-bg-primary">
                                 <thead class="table-secondary">
                                     <tr>
+                                        <th>
+                                            <input type="checkbox" id="selectAll">
+                                        </th>
                                         <th>Profile</th>
                                         <th>Nama</th>
                                         <th>NIP</th>
                                         <th>Organization</th>
+                                        <th>Project</th>
                                         <th>Tujuan</th>
                                         <th>Dari Tanggal</th>
                                         <th>Sampai Tanggal</th>
@@ -72,12 +109,17 @@
                                     @forelse ($dinass as $dinas)
                                         <tr>
                                             <td>
-                                                <img src="{{ $dinas->employee->avatar }}" alt="{{ $dinas->employee->full_name }}"
+                                                <input type="checkbox" class="row-checkbox" value="{{ $dinas->id }}">
+                                            </td>
+                                            <td>
+                                                <img src="{{ $dinas->employee->avatar }}"
+                                                    alt="{{ $dinas->employee->full_name }}"
                                                     style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover; vertical-align: middle;">
                                             </td>
                                             <td>{{ $dinas->employee->full_name }}</td>
                                             <td>{{ $dinas->employee->employee_id }}</td>
                                             <td>{{ $dinas->employee->department }}</td>
+                                            <td>{{ $dinas->project }}</td>
                                             <td>{{ $dinas->tujuan_dinas }}</td>
                                             <td>{{ \Carbon\Carbon::parse($dinas->tanggal_berangkat)->format('d M Y') }}
                                             </td>
@@ -105,13 +147,30 @@
                                                     data-employee-id="{{ $dinas->employee->employee_id }}"
                                                     data-position="{{ $dinas->employee->position }}"
                                                     data-department="{{ $dinas->employee->department }}"
+                                                    data-project="{{ $dinas->project }}"
+                                                    data-realisasi-biaya="{{ $dinas->realisasi_biaya }}"
                                                     data-tujuan-dinas="{{ $dinas->tujuan_dinas }}"
                                                     data-deskripsi-dinas="{{ $dinas->deskripsi_dinas }}"
                                                     data-tanggal-berangkat="{{ $dinas->tanggal_berangkat }}"
                                                     data-tanggal-pulang="{{ $dinas->tanggal_pulang }}">
                                                     <i class="fas fa-eye"></i>
                                                 </button>
-                                                <button type="button" class="btn btn-xs btn-black" data-bs-toggle="modal"
+                                                <!-- SEBASTIAN: Tombol Edit -->
+                                                <button type="button" class="btn btn-xs btn-warning editDinasBtn"
+                                                    data-id="{{ $dinas->id }}"
+                                                    data-employee_id="{{ $dinas->employee_id }}"
+                                                    data-tujuan="{{ $dinas->tujuan_dinas }}"
+                                                    data-project="{{ $dinas->project }}"
+                                                    data-realisasi="{{ $dinas->realisasi_biaya }}"
+                                                    data-berangkat="{{ $dinas->tanggal_berangkat?->format('Y-m-d') ?? '' }}"
+                                                    data-pulang="{{ $dinas->tanggal_pulang?->format('Y-m-d') ?? '' }}"
+                                                    data-deskripsi="{{ $dinas->deskripsi_dinas ?? '' }}"
+                                                    data-bs-toggle="modal" data-bs-target="#editDinasModal">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                                <!-- SEBASTIAN: Tombol Record -->
+                                                <button type="button" class="btn btn-xs btn-black"
+                                                    data-bs-toggle="modal"
                                                     data-bs-target="#confirmDeleteModal{{ $dinas->id }}">
                                                     <i class="fas fa-bookmark"></i>
                                                 </button>
@@ -136,7 +195,7 @@
                                                                     onclick="event.stopPropagation();">Batal</button>
 
                                                                 <form action="{{ route('dinas.destroy', $dinas->id) }}"
-                                                                    method="POST" class="d-inline">
+                                                                    method="POST" class="d-inline delete-form">
                                                                     @csrf
                                                                     @method('DELETE')
                                                                     <button type="submit"
@@ -197,7 +256,13 @@
 
                         <div class="mb-3">
                             <label for="tujuan_dinas">Tujuan Dinas</label>
-                            <input type="text" name="tujuan_dinas" id="tujuan_dinas" class="form-control" required>
+                            <input type="text" name="tujuan_dinas" id="tujuan_dinas" class="form-control" required
+                                placeholder="Masukkan tujuan dinas">
+                        </div>
+                        <div class="mb-3">
+                            <label for="project">Project</label>
+                            <input type="text" name="project" id="project" class="form-control"
+                                placeholder="Masukkan nama project">
                         </div>
                         <div class="mb-3">
                             <label for="tanggal_berangkat">Tanggal Berangkat</label>
@@ -211,8 +276,19 @@
                         </div>
                         <div class="mb-3">
                             <label for="deskripsi_dinas">Keterangan</label>
-                            <textarea name="deskripsi_dinas" id="deskripsi_dinas" class="form-control"></textarea>
+                            <textarea name="deskripsi_dinas" id="deskripsi_dinas" class="form-control" placeholder="Masukkan keterangan dinas"></textarea>
                         </div>
+                        <div class="mb-3">
+                            <label for="realisasi_biaya">Realisasi Biaya</label>
+                            <input type="text" name="realisasi_biaya" id="realisasi_biaya" class="form-control"
+                                placeholder="Masukkan jumlah biaya, misal: 1.500.000">
+                        </div>
+
+                        {{-- <div class="mb-3">
+                            <label for="realisasi_biaya">Realisasi Biaya</label>
+                            <input type="number" name="realisasi_biaya" id="realisasi_biaya" class="form-control"
+                                step="1000.00">
+                        </div> --}}
                     </form>
                 </div>
                 <div class="modal-footer">
@@ -222,6 +298,120 @@
             </div>
         </div>
     </div>
+
+    <!-- SEBASTIAN: Modal Edit Dinas -->
+    <div class="modal fade" id="editDinasModal" tabindex="-1" aria-labelledby="editDinasModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <form id="editDinasForm" method="POST">
+                    @csrf
+                    @method('PUT')
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="editDinasModalLabel">Edit Dinas</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+
+                        <div class="mb-3">
+                            <label for="edit_employee_id">Pegawai</label>
+                            <select class="form-control" name="employee_id" id="edit_employee_id" required>
+                                @foreach ($employees as $emp)
+                                    <option value="{{ $emp['user_id'] }}">{{ $emp['first_name'] }}
+                                        {{ $emp['last_name'] }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label>Tujuan Dinas</label>
+                            <input type="text" name="tujuan_dinas" id="edit_tujuan" class="form-control" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label>Project</label>
+                            <input type="text" name="project" id="edit_project" class="form-control">
+                        </div>
+
+                        <div class="mb-3">
+                            <label>Realisasi Biaya</label>
+                            <input type="text" name="realisasi_biaya" id="edit_realisasi" class="form-control">
+                        </div>
+
+                        <div class="mb-3">
+                            <label>Tanggal Berangkat</label>
+                            <input type="date" name="tanggal_berangkat" id="edit_berangkat" class="form-control"
+                                required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label>Tanggal Pulang</label>
+                            <input type="date" name="tanggal_pulang" id="edit_pulang" class="form-control" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label>Deskripsi</label>
+                            <textarea name="deskripsi_dinas" id="edit_deskripsi" class="form-control"></textarea>
+                        </div>
+
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- SEBASTIAN: Modal Bulk Edit Dinas -->
+    <div class="modal fade" id="bulkEditModal" tabindex="-1">
+        <div class="modal-dialog">
+            <form id="bulkEditForm" method="POST" action="{{ route('dinas.bulkUpdate') }}">
+                @csrf
+                @method('PUT')
+                <input type="hidden" name="ids" id="bulkEditIds">
+
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Bulk Edit Dinas</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label>Tujuan Dinas</label>
+                            <input type="text" name="tujuan_dinas" id="bulkTujuan" class="form-control">
+                        </div>
+                        <div class="mb-3">
+                            <label>Project</label>
+                            <input type="text" name="project" id="bulkProject" class="form-control">
+                        </div>
+                        <div class="mb-3">
+                            <label>Realisasi Biaya</label>
+                            <input type="text" name="realisasi_biaya" id="bulkBiaya" class="form-control">
+                        </div>
+                        <div class="mb-3">
+                            <label>Tanggal Berangkat</label>
+                            <input type="date" name="tanggal_berangkat" id="bulkBerangkat" class="form-control">
+                        </div>
+                        <div class="mb-3">
+                            <label>Tanggal Pulang</label>
+                            <input type="date" name="tanggal_pulang" id="bulkPulang" class="form-control">
+                        </div>
+                        <div class="mb-3">
+                            <label>Deskripsi</label>
+                            <textarea name="deskripsi_dinas" id="bulkDeskripsi" class="form-control"></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-success">Update</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
 
     <!-- Modal Detail Pegawai -->
     <div class="modal fade" id="employeeDetailModal" tabindex="-1" aria-hidden="true">
@@ -247,9 +437,11 @@
                                     {{-- <p><strong>NIP:</strong> <span id="modalEmployeeId"></span></p> --}}
                                     <p><strong>Jabatan :</strong> <span id="modalPosition"></span></p>
                                     <p><strong>Departemen :</strong> <span id="modalDepartment"></span></p>
+                                    <p><strong>Project :</strong> <span id="modalProject"></span></p>
                                     <p><strong>Tujuan Dinas :</strong> <span id="modalTujuanDinas"></span></p>
                                     <p><strong>Tanggal Berangkat :</strong> <span id="modalTanggalBerangkat"></span></p>
                                     <p><strong>Tanggal Pulang :</strong> <span id="modalTanggalPulang"></span></p>
+                                    <p><strong>Realisasi Biaya :</strong> <span id="modalRealisasiBiaya"></span></p>
                                     <p><strong>Deskripsi Dinas :</strong> <span id="modalDeskripsiDinas"></span></p>
                                 </div>
                             </div>
@@ -364,6 +556,8 @@
                     const employeeId = button.getAttribute('data-employee-id');
                     const position = button.getAttribute('data-position');
                     const department = button.getAttribute('data-department');
+                    const project = button.getAttribute('data-project');
+                    const realisasiBiaya = button.getAttribute('data-realisasi-biaya');
                     const tujuanDinas = button.getAttribute('data-tujuan-dinas');
                     const deskripsiDinas = button.getAttribute('data-deskripsi-dinas');
                     const tanggalBerangkat = button.getAttribute('data-tanggal-berangkat');
@@ -375,13 +569,141 @@
                     document.getElementById('modalEmployeeId').textContent = employeeId;
                     document.getElementById('modalPosition').textContent = position;
                     document.getElementById('modalDepartment').textContent = department;
+                    document.getElementById('modalProject').textContent = project;
+                    // document.getElementById('modalRealisasiBiaya').textContent = realisasiBiaya;
+                    document.getElementById('modalRealisasiBiaya').textContent = formatRupiah(realisasiBiaya);
                     document.getElementById('modalTujuanDinas').textContent = tujuanDinas;
                     document.getElementById('modalDeskripsiDinas').textContent = deskripsiDinas;
                     document.getElementById('modalTanggalBerangkat').textContent = tanggalBerangkat ? new Date(
                         tanggalBerangkat).toLocaleDateString('id-ID') : '-';
                     document.getElementById('modalTanggalPulang').textContent = tanggalPulang ? new Date(
                         tanggalPulang).toLocaleDateString('id-ID') : '-';
+                    document.getElementById("edit_berangkat").value = this.dataset.berangkat;
+                    document.getElementById("edit_pulang").value = this.dataset.pulang;
+
                 });
+            });
+        </script>
+        <script>
+            // SEBASTIAN: fungsi format rupiah
+            function formatRupiah(angka) {
+                if (!angka) return "Rp. 0";
+                angka = angka.toString().replace(/[^,\d]/g, "");
+                let split = angka.split(",");
+                let sisa = split[0].length % 3;
+                let rupiah = split[0].substr(0, sisa);
+                let ribuan = split[0].substr(sisa).match(/\d{3}/gi);
+
+                if (ribuan) {
+                    let separator = sisa ? "." : "";
+                    rupiah += separator + ribuan.join(".");
+                }
+
+                rupiah = split[1] !== undefined ? rupiah + "," + split[1] : rupiah;
+                return "Rp. " + rupiah;
+            }
+
+            document.addEventListener("DOMContentLoaded", function() {
+                // SEBASTIAN: format input saat user mengetik
+                const biayaInput = document.getElementById("realisasi_biaya");
+                if (biayaInput) {
+                    biayaInput.addEventListener("keyup", function(e) {
+                        this.value = formatRupiah(this.value);
+                    });
+                }
+            });
+        </script>
+        <script>
+            document.addEventListener("DOMContentLoaded", function() {
+                const editButtons = document.querySelectorAll(".editDinasBtn");
+                const form = document.getElementById("editDinasForm");
+                const editRealisasi = document.getElementById("edit_realisasi");
+
+                editButtons.forEach(btn => {
+                    btn.addEventListener("click", function() {
+                        let id = this.dataset.id;
+                        form.action = "/dinas/" + id; // action update
+
+                        // Populate input dari dataset
+                        document.getElementById("edit_employee_id").value = this.dataset.employee_id;
+                        document.getElementById("edit_tujuan").value = this.dataset.tujuan;
+                        document.getElementById("edit_project").value = this.dataset.project;
+
+                        // Format realisasi ke rupiah jika ada
+                        if (this.dataset.realisasi) {
+                            editRealisasi.value = formatRupiah(this.dataset.realisasi);
+                        } else {
+                            editRealisasi.value = "";
+                        }
+
+                        // Tanggal otomatis terisi
+                        document.getElementById("edit_berangkat").value = this.dataset.berangkat;
+                        document.getElementById("edit_pulang").value = this.dataset.pulang;
+                        document.getElementById("edit_deskripsi").value = this.dataset.deskripsi;
+                    });
+                });
+
+                // Fungsi format rupiah
+                function formatRupiah(angka) {
+                    let number_string = angka.replace(/[^,\d]/g, "").toString(),
+                        split = number_string.split(","),
+                        sisa = split[0].length % 3,
+                        rupiah = split[0].substr(0, sisa),
+                        ribuan = split[0].substr(sisa).match(/\d{3}/gi);
+
+                    if (ribuan) {
+                        let separator = sisa ? "." : "";
+                        rupiah += separator + ribuan.join(".");
+                    }
+
+                    return "Rp " + rupiah + (split[1] !== undefined ? "," + split[1] : "");
+                }
+
+                // Saat user mengetik di field edit_realisasi → auto format
+                editRealisasi.addEventListener("keyup", function() {
+                    this.value = formatRupiah(this.value);
+                });
+            });
+        </script>
+        <script>
+            document.addEventListener("DOMContentLoaded", function() {
+                const selectAll = document.getElementById("selectAll");
+                const checkboxes = document.querySelectorAll(".row-checkbox");
+                const bulkBtn = document.getElementById("bulkEditBtn");
+                const bulkIds = document.getElementById("bulkEditIds");
+
+                // Select All
+                selectAll.addEventListener("change", function() {
+                    checkboxes.forEach(cb => cb.checked = this.checked);
+                    toggleBulkBtn();
+                });
+
+                // Enable/disable button
+                checkboxes.forEach(cb => cb.addEventListener("change", toggleBulkBtn));
+
+                function toggleBulkBtn() {
+                    const selected = Array.from(checkboxes).filter(cb => cb.checked).map(cb => cb.value);
+                    bulkBtn.disabled = selected.length === 0;
+                    bulkIds.value = selected.join(",");
+                }
+
+                // Rupiah format di bulk modal
+                const biayaInput = document.getElementById("bulkBiaya");
+                biayaInput.addEventListener('input', function(e) {
+                    let value = this.value.replace(/\D/g, ""); // hanya angka
+                    if (value) {
+                        this.value = new Intl.NumberFormat('id-ID').format(value);
+                    } else {
+                        this.value = "";
+                    }
+                });
+                // biayaInput.addEventListener("input", function() {
+                //     let value = this.value.replace(/[^0-9]/g, "");
+                //     this.value = new Intl.NumberFormat("id-ID", {
+                //         style: "currency",
+                //         currency: "IDR"
+                //     }).format(value);
+                // });
             });
         </script>
     @endpush

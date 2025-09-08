@@ -48,12 +48,13 @@
 <body>
     {{-- <div class="wrapper"> --}}
 
-        <div class="row">
-            <div class="container">
-                @yield('content')
+    <div class="row">
+        <div class="container">
+            {{-- Navbar --}}
+            @yield('content')
 
-            </div>
         </div>
+    </div>
 
     {{-- </div> --}}
 
@@ -104,6 +105,29 @@
     <!-- SweetAlert2 & jQuery Validation -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/jquery.validate.min.js"></script>
+
+    @if (session('success'))
+        <script>
+            Swal.fire({
+                icon: 'success',
+                title: 'Berhasil!',
+                text: '{{ session('success') }}',
+                showConfirmButton: false,
+                timer: 2000
+            });
+        </script>
+    @endif
+
+    @if (session('error'))
+        <script>
+            Swal.fire({
+                icon: 'error',
+                title: 'Gagal!',
+                text: '{{ session('error') }}',
+                showConfirmButton: true
+            });
+        </script>
+    @endif
 
     @stack('scripts')
 </body>

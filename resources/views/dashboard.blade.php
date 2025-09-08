@@ -63,36 +63,69 @@
         </div>
         <br>
 
-        <!-- CARD TOTAL COUNT -->
+        <!-- DATE PICKER FILTER -->
         <div class="row">
-            <!-- Card: Total Cuti -->
-            <div class="col-md-4">
-                <div class="card card-round card-secondary" style="">
-                    <div class="card-body text-center">
-                        <h1 class="mb-0">{{ $timeOffReport['total_time_off'] ?? 0 }}</h1>
-                        <p class="mb-0">Pegawai Sedang Cuti</p>
-                    </div>
-                </div>
-            </div>
+            <div class="col-md-12 ms-auto me-auto">
+                <div class="card card-round">
+                    <div class="card-header d-flex justify-content-center align-items-center">
+                        <form method="GET" class="row g-3 mb-3">
+                            <!-- Label dengan gaya M3 -->
+                            {{-- <div class="col-md-6 text-end">
+                                <label for="date" class="form-label fw-semibold text-primary"
+                                    style="font-size: 0.9rem;">
+                                    <i class="fas fa-calendar-alt me-1"></i> Pilih Tanggal
+                                </label>
+                            </div> --}}
 
-            <!-- Card: Total Terlambat -->
-            <div class="col-md-4">
-                <div class="card card-round card-danger" style="">
-                    <div class="card-body text-center">
-                        <h1 class="mb-0">{{ $lateReport['total_late'] ?? 0 }}</h1>
-                        <p class="mb-0">Pegawai Terlambat</p>
+                            <div class="col-md-12">
+                                <label for="start_date" class="form-label fw-semibold text-black">Pilih Tanggal</label>
+                                <input type="date" name="date" id="date" class="form-control"
+                                    value="{{ $selectedDate ?? now()->format('Y-m-d') }}"
+                                    max="{{ now()->format('Y-m-d') }}">
+                            </div>
+                        </form>
                     </div>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="card card-round card-black">
-                    <div class="card-body text-center">
-                        <h1 class="mb-0">{{ $overtimeReport['total_overtime'] ?? 0 }}</h1>
-                        <p class="mb-0">Pegawai Lembur</p>
+                    <div class="card-header d-flex justify-content-around align-items-center">
+                        <!-- Card: Total Cuti -->
+                        <div class="col-md-3">
+                            <div class="card card-round card-secondary" style="">
+                                <div class="card-body text-center">
+                                    <h1 class="mb-0">{{ $timeOffReport['total_time_off'] ?? 0 }}</h1>
+                                    <p class="mb-0">Pegawai Sedang Cuti</p>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Card: Total Terlambat -->
+                        <div class="col-md-3">
+                            <div class="card card-round card-danger" style="">
+                                <div class="card-body text-center">
+                                    <h1 class="mb-0">{{ $lateReport['total_late'] ?? 0 }}</h1>
+                                    <p class="mb-0">Pegawai Terlambat</p>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Card: Total Lembur -->
+                        <div class="col-md-3">
+                            <div class="card card-round card-black">
+                                <div class="card-body text-center">
+                                    <h1 class="mb-0">{{ $overtimeReport['total_overtime'] ?? 0 }}</h1>
+                                    <p class="mb-0">Pegawai Lembur</p>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
+
+        {{--  <!-- TOMBOL EXPORT -->
+        <div class="row mb-4">
+            <div class="col-md-6 mx-auto text-center">
+                <button id="exportButton" class="btn btn-success px-4 py-2">
+                    <i class="fas fa-file-excel"></i> Export Data
+                </button>
+            </div>
+        </div> --}}
 
         <!-- Tabel Pegawai -->
         <div class="row">
@@ -215,6 +248,7 @@
                                         <th>Waktu Masuk</th>
                                         <th>Waktu Pulang</th>
                                         <th>Total Lembur (jam)</th>
+                                        <th>Alasan Lembur</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -230,7 +264,8 @@
                                             data-overtime-hours="{{ $employee['overtime'] }}"
                                             data-approval-line-fullname="{{ $employee['approval_line_fullname'] }}"
                                             data-approval-line-employee-id="{{ $employee['approval_line_employee_id'] }}"
-                                            data-approval-line-email="{{ $employee['approval_line_email'] }}">
+                                            data-approval-line-email="{{ $employee['approval_line_email'] }}"
+                                            data-reason="{{ $employee['description'] }}">
                                             <td>
                                                 <img src="{{ $employee['avatar'] }}" alt="{{ $employee['full_name'] }}"
                                                     style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover; vertical-align: middle;">
@@ -244,10 +279,11 @@
                                                 {{ $employee['clock_out'] ? \Carbon\Carbon::parse($employee['clock_out'])->format('H:i') : '-' }}
                                             </td>
                                             <td style="text-align: center;">{{ $employee['overtime'] }}</td>
+                                            <td style="text-align: center;"> {{ $employee['description'] ?? '-' }}</td>
                                         </tr>
                                     @empty
                                         <tr>
-                                            <td colspan="6" class="text-center">Tidak ada pegawai lembur</td>
+                                            <td colspan="7" class="text-center">Tidak ada pegawai lembur</td>
                                         </tr>
                                     @endforelse
                                 </tbody>
@@ -430,6 +466,7 @@
                                             <p><strong>Jam Pulang:</strong> <span id="modalOvertimeClockOut"></span></p>
                                             <p><strong>Total Lembur:</strong> <span id="modalOvertimeOvertimeHours"></span>
                                             </p>
+                                            <p><strong>Alasan Lembur:</strong> <span id="modalOvertimeReason"></span></p>
                                         </div>
                                     </div>
                                 </div>
@@ -480,6 +517,17 @@
             </div>
         </div>
     </div>
+
+    @push('styles')
+        <style>
+            .date-filter {
+                background: #f8f9fa;
+                padding: 1rem;
+                border-radius: 10px;
+                box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            }
+        </style>
+    @endpush
 
     @push('scripts')
         <!-- Font Awesome (jika belum ada) -->
@@ -643,6 +691,8 @@
                     document.getElementById('modalOvertimeApprovalLineEmployeeId').textContent =
                         approvalLineEmployeeId;
                     document.getElementById('modalOvertimeApprovalLineEmail').textContent = approvalLineEmail;
+                    const reason = button.getAttribute('data-reason');
+                    document.getElementById('modalOvertimeReason').textContent = reason;
 
                     // Isi tabel riwayat kehadiran
                     const attendanceTableBody = document.getElementById('modalOvertimeAttendanceTable')
@@ -681,6 +731,20 @@
     @endpush
 
     @push('scripts')
+        <script>
+            document.getElementById('date').addEventListener('change', function() {
+                this.closest('form').submit();
+            });
+        </script>
+
+        {{-- <script>
+            document.getElementById('exportButton').addEventListener('click', function () {
+                const date = document.getElementById('date').value;
+                const url = "{{ route('export.dashboard') }}?date=" + date;
+                window.open(url, '_blank'); // Buka di tab baru
+            });
+        </script> --}}
+
         <script>
             document.addEventListener("DOMContentLoaded", function() {
                 // Cari elemen
@@ -731,4 +795,6 @@
             });
         </script>
     @endpush
+
+
 @endsection

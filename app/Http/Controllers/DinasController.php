@@ -6,30 +6,37 @@ use App\Models\Dinas;
 use Illuminate\Http\Request;
 use App\Models\Employee;
 use Illuminate\View\View;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\DinasRecordExport;
 
 class DinasController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index(): View
+    public function index(Request $request): View
     {
-        $dinass = Dinas::with('employee')->get();
-        // $employees = Employee::all()->toArray(); // Ubah ini
+        $query = Dinas::with('employee');
+
+        // Filter by project
+        if ($request->filled('project')) {
+            $query->where('project', 'like', '%' . $request->project . '%');
+        }
+
+        // Filter by date range
+        if ($request->filled('start_date')) {
+            $query->whereDate('tanggal_berangkat', '>=', $request->start_date);
+        }
+        if ($request->filled('end_date')) {
+            $query->whereDate('tanggal_pulang', '<=', $request->end_date);
+        }
+
+        $dinass = $query->get();
+
         $employees = Employee::orderBy('first_name', 'asc')->orderBy('last_name', 'asc')->get()->toArray();
 
         return view('dinas', compact('dinass', 'employees'));
     }
-    // public function index(): View
-    // {
-    //     $dinass = Dinas::with('employee')->get();
-    //     // Urutkan pegawai berdasarkan nama (A-Z)
-    //     $employees = Employee::all()->sortBy(function ($employee) {
-    //         return $employee->first_name . ' ' . $employee->last_name;
-    //     });
-
-    //     return view('dinas', compact('dinass', 'employees'));
-    // }
 
     /**
      * Show the form for creating a new resource.
@@ -48,15 +55,24 @@ class DinasController extends Controller
             'employee_ids' => 'required|array',
             'employee_ids.*' => 'exists:employees,user_id',
             'tujuan_dinas' => 'required|string|max:255',
+            'project' => 'nullable|string|max:255',
+            'realisasi_biaya' => 'nullable|string',
             'tanggal_berangkat' => 'required|date',
             'tanggal_pulang' => 'required|date|after_or_equal:tanggal_berangkat',
             'deskripsi_dinas' => 'nullable|string',
         ]);
 
+        $realisasi = $request->realisasi_biaya;
+        if ($realisasi) {
+            $realisasi = preg_replace('/[^\d]/', '', $realisasi);
+        }
+
         foreach ($request->employee_ids as $employeeId) {
             Dinas::create([
                 'employee_id' => $employeeId,
                 'tujuan_dinas' => $request->tujuan_dinas,
+                'project' => $request->project,
+                'realisasi_biaya' => $realisasi,
                 'tanggal_berangkat' => $request->tanggal_berangkat,
                 'tanggal_pulang' => $request->tanggal_pulang,
                 'deskripsi_dinas' => $request->deskripsi_dinas,
@@ -91,38 +107,134 @@ class DinasController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Dinas $dinas)
+    public function update(Request $request, $id)
     {
-        //
+        $dinas = Dinas::findOrFail($id);
+
+        $request->validate([
+            'employee_id' => 'required|exists:employees,user_id',
+            'tujuan_dinas' => 'required|string|max:255',
+            'project' => 'nullable|string|max:255',
+            'realisasi_biaya' => 'nullable|string',
+            'tanggal_berangkat' => 'required|date',
+            'tanggal_pulang' => 'required|date|after_or_equal:tanggal_berangkat',
+            'deskripsi_dinas' => 'nullable|string',
+        ]);
+
+        // Bersihkan format rupiah sebelum disimpan
+        $realisasi = $request->realisasi_biaya;
+        if ($realisasi) {
+            // hapus "Rp", titik, spasi
+            $realisasi = preg_replace('/[^\d]/', '', $realisasi);
+        }
+
+        $dinas->update([
+            'employee_id' => $request->employee_id,
+            'tujuan_dinas' => $request->tujuan_dinas,
+            'project' => $request->project,
+            'realisasi_biaya' => $realisasi,
+            'tanggal_berangkat' => $request->tanggal_berangkat,
+            'tanggal_pulang' => $request->tanggal_pulang,
+            'deskripsi_dinas' => $request->deskripsi_dinas,
+        ]);
+
+        return redirect()->back()->with('success', 'Data dinas berhasil diupdate.');
     }
+
+    public function bulkUpdate(Request $request)
+    {
+        $ids = explode(',', $request->ids);
+
+        $data = [];
+
+        if ($request->filled('tujuan_dinas')) {
+            $data['tujuan_dinas'] = $request->tujuan_dinas;
+        }
+        if ($request->filled('deskripsi_dinas')) {
+            $data['deskripsi_dinas'] = $request->deskripsi_dinas;
+        }
+        if ($request->filled('project')) {
+            $data['project'] = $request->project;
+        }
+        if ($request->filled('realisasi_biaya')) {
+            $data['realisasi_biaya'] = preg_replace('/[^0-9]/', '', $request->realisasi_biaya);
+        }
+        // if ($request->filled('realisasi_biaya')) {
+        //     $data['realisasi_biaya'] = $request->realisasi_biaya;
+        // }
+        if ($request->filled('tanggal_berangkat')) {
+            $data['tanggal_berangkat'] = $request->tanggal_berangkat;
+        }
+        if ($request->filled('tanggal_pulang')) {
+            $data['tanggal_pulang'] = $request->tanggal_pulang;
+        }
+
+        if (!empty($data)) {
+            \App\Models\Dinas::whereIn('id', $ids)->update($data);
+        }
+
+        return redirect()->route('dinas')->with('success', 'Group update berhasil!');
+    }
+
+    // public function bulkUpdate(Request $request)
+    // {
+    //     $request->validate([
+    //         'ids' => 'required|string',
+    //         'tujuan_dinas' => 'nullable|string|max:255',
+    //         'project' => 'nullable|string|max:255',
+    //         'realisasi_biaya' => 'nullable|string',
+    //     ]);
+
+    //     $ids = explode(',', $request->ids);
+
+    //     $data = [];
+    //     if ($request->tujuan_dinas) {
+    //         $data['tujuan_dinas'] = $request->tujuan_dinas;
+    //     }
+    //     if ($request->project) {
+    //         $data['project'] = $request->project;
+    //     }
+    //     if ($request->realisasi_biaya) {
+    //         $data['realisasi_biaya'] = preg_replace('/[^0-9]/', '', $request->realisasi_biaya);
+    //     }
+
+    //     if (!empty($data)) {
+    //         Dinas::whereIn('id', $ids)->update($data);
+    //     }
+
+    //     return redirect()->back()->with('success', 'Data dinas berhasil diupdate secara massal');
+    // }
 
     /**
      * Remove the specified resource from storage.
      */
-    // public function destroy($id)
-    // {
-    //     try {
-    //         $dinas = Dinas::findOrFail($id);
-    //         $dinas->delete();
 
-    //         return redirect()->back()->with('success', 'Data dinas berhasil dihapus');
-    //     } catch (\Exception $e) {
-    //         return redirect()
-    //             ->back()
-    //             ->with('error', 'Gagal menghapus data dinas: ' . $e->getMessage());
-    //     }
-    // }
     public function destroy($id)
     {
         $dinass = Dinas::findOrFail($id);
         $dinass->delete(); // soft delete
-        return redirect()->route('dinas')->with('success', 'Dinas berhasil dihapus (soft delete).');
+        return redirect()->route('dinas')->with('success', 'Dinas berhasil direcord.');
     }
 
     // halaman record (data soft deleted)
-    public function record()
+    public function record(Request $request): View
     {
-        $dinass = Dinas::onlyTrashed()->get();
+        $query = Dinas::onlyTrashed();
+        // Filter by project
+        if ($request->filled('project')) {
+            $query->where('project', 'like', '%' . $request->project . '%');
+        }
+
+        // Filter by date range
+        if ($request->filled('start_date')) {
+            $query->whereDate('tanggal_berangkat', '>=', $request->start_date);
+        }
+        if ($request->filled('end_date')) {
+            $query->whereDate('tanggal_pulang', '<=', $request->end_date);
+        }
+
+        $dinass = $query->get();
+
         return view('record', compact('dinass'));
     }
 
@@ -140,5 +252,10 @@ class DinasController extends Controller
         $dinass = Dinas::withTrashed()->findOrFail($id);
         $dinass->forceDelete();
         return redirect()->route('record')->with('success', 'Dinas berhasil dihapus permanen.');
+    }
+
+    public function exportRecord(Request $request)
+    {
+        return Excel::download(new DinasRecordExport($request), 'record-dinas-' . now()->format('Y-m-d') . '.xlsx');
     }
 }
