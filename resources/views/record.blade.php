@@ -65,12 +65,12 @@
                     </div>
 
                     <!-- Tambahkan ini di bagian card-header atau card-body -->
-                    <div class="card-header d-flex justify-content-between align-items-center">
-                        <div class="card-title flex-grow-1 text-center">Daftar Record Pegawai Dinas</div>
+                    <div class="card-header d-flex justify-content-end align-items-center">
+                        {{-- <div class="card-title flex-grow-1 text-center">Daftar Record Pegawai Dinas</div> --}}
 
                         <!-- Tombol Export -->
                         <a href="{{ route('record.export', request()->query()) }}"
-                        class="btn btn-success btn-round btn-sm px-4">
+                        class="btn btn-success px-4">
                             <i class="fas fa-file-excel"></i> Export Excel
                         </a>
                     </div>
@@ -80,9 +80,9 @@
                             <table class="table table-hover table-head-bg-black">
                                 <thead class="table-secondary">
                                     <tr>
-                                        <th>
+                                        {{-- <th>
                                             <input type="checkbox" id="selectAll">
-                                        </th>
+                                        </th> --}}
                                         <th>Profile</th>
                                         <th>Nama</th>
                                         <th>NIP</th>
@@ -98,9 +98,9 @@
                                 <tbody>
                                     @forelse ($dinass as $dinas)
                                         <tr>
-                                            <td>
+                                            {{-- <td>
                                                 <input type="checkbox" class="row-checkbox" value="{{ $dinas->id }}">
-                                            </td>
+                                            </td> --}}
                                             <td>
                                                 <img src="{{ $dinas->employee->avatar }}"
                                                     alt="{{ $dinas->employee->full_name }}"

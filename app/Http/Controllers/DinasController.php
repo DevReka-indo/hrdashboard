@@ -176,35 +176,6 @@ class DinasController extends Controller
         return redirect()->route('dinas')->with('success', 'Group update berhasil!');
     }
 
-    // public function bulkUpdate(Request $request)
-    // {
-    //     $request->validate([
-    //         'ids' => 'required|string',
-    //         'tujuan_dinas' => 'nullable|string|max:255',
-    //         'project' => 'nullable|string|max:255',
-    //         'realisasi_biaya' => 'nullable|string',
-    //     ]);
-
-    //     $ids = explode(',', $request->ids);
-
-    //     $data = [];
-    //     if ($request->tujuan_dinas) {
-    //         $data['tujuan_dinas'] = $request->tujuan_dinas;
-    //     }
-    //     if ($request->project) {
-    //         $data['project'] = $request->project;
-    //     }
-    //     if ($request->realisasi_biaya) {
-    //         $data['realisasi_biaya'] = preg_replace('/[^0-9]/', '', $request->realisasi_biaya);
-    //     }
-
-    //     if (!empty($data)) {
-    //         Dinas::whereIn('id', $ids)->update($data);
-    //     }
-
-    //     return redirect()->back()->with('success', 'Data dinas berhasil diupdate secara massal');
-    // }
-
     /**
      * Remove the specified resource from storage.
      */

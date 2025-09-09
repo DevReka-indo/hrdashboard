@@ -8,6 +8,8 @@ use App\Services\LateService;
 use App\Services\OvertimeService;
 use App\Services\TimeOffService;
 use App\Services\TalentaService;
+use App\Models\Employee;
+use App\Models\Dinas;
 
 class DashboardController extends Controller
 {
@@ -26,6 +28,24 @@ class DashboardController extends Controller
 
     public function index(Request $request): View
     {
+        $query = Dinas::with('employee');
+        // Filter by project
+        // if ($request->filled('project')) {
+        //     $query->where('project', 'like', '%' . $request->project . '%');
+        // }
+
+        // // Filter by date range
+        // if ($request->filled('start_date')) {
+        //     $query->whereDate('tanggal_berangkat', '>=', $request->start_date);
+        // }
+        // if ($request->filled('end_date')) {
+        //     $query->whereDate('tanggal_pulang', '<=', $request->end_date);
+        // }
+
+        // $dinass = $query->get();
+
+        // $employees = Employee::orderBy('first_name', 'asc')->orderBy('last_name', 'asc')->get()->toArray();
+
         $selectedDate = $request->input('date', now()->format('Y-m-d'));
 
         try {
@@ -36,6 +56,8 @@ class DashboardController extends Controller
         }
 
         try {
+            $dinass = $query->get();
+            $employees = Employee::orderBy('first_name', 'asc')->orderBy('last_name', 'asc')->get()->toArray();
 
             $timeOffReport = $this->timeOff->getAllTimeOff($formattedDate);
             $lateReport = $this->late->getLateReport(1, 50, $formattedDate);
@@ -51,23 +73,31 @@ class DashboardController extends Controller
             $attendanceData = $this->calculateAttendanceData($timeOffEmployees);
             // dd(['lateReport' => $lateReport, 'timeOffReport' => $timeOffReport, 'employeeDistribution' => $employeeDistribution, 'attendanceData' => $attendanceData]);
 
-            return view('dashboard', [
-                'timeOffReport' => $timeOffReport,
-                'lateReport' => $lateReport,
-                'employeeDistribution' => $employeeDistribution,
-                'attendanceChart' => $attendanceData,
-                'overtimeReport' => $overtimeReport,
-                'selectedDate' => $formattedDate,
-            ]);
+            return view(
+                'dashboard',
+                [
+                    'timeOffReport' => $timeOffReport,
+                    'lateReport' => $lateReport,
+                    'employeeDistribution' => $employeeDistribution,
+                    'attendanceChart' => $attendanceData,
+                    'overtimeReport' => $overtimeReport,
+                    'selectedDate' => $formattedDate,
+                ],
+                compact('dinass', 'employees'),
+            );
         } catch (\Exception $e) {
-            return view('dashboard', [
-                'timeOffReport' => ['time_off_employees' => [], 'total_time_off' => 0, 'pagination' => null],
-                'lateReport' => ['late_employees' => [], 'total_late' => 0, 'pagination' => null],
-                'employeeDistribution' => [],
-                'attendanceChart' => ['Hadir' => 0, 'Cuti' => 0],
-                'overtimeReport' => ['overtime_employees' => [], 'total_overtime' => 0, 'pagination' => null],
-                'error' => $e->getMessage(),
-            ]);
+            return view(
+                'dashboard',
+                [
+                    'timeOffReport' => ['time_off_employees' => [], 'total_time_off' => 0, 'pagination' => null],
+                    'lateReport' => ['late_employees' => [], 'total_late' => 0, 'pagination' => null],
+                    'employeeDistribution' => [],
+                    'attendanceChart' => ['Hadir' => 0, 'Cuti' => 0],
+                    'overtimeReport' => ['overtime_employees' => [], 'total_overtime' => 0, 'pagination' => null],
+                    'error' => $e->getMessage(),
+                ],
+                compact('dinass', 'employees'),
+            );
         }
     }
 
@@ -105,5 +135,16 @@ class DashboardController extends Controller
         }
 
         return $distribution;
+    }
+
+    public function show($user_id)
+    {
+        $employee = Employee::where('user_id', $user_id)->firstOrFail();
+        return response()->json([
+            'full_name' => $employee->full_name,
+            'position' => $employee->position,
+            'department' => $employee->department,
+            'employee_id' => $employee->employee_id,
+        ]);
     }
 }

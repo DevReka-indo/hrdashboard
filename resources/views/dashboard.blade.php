@@ -138,7 +138,7 @@
                     <div class="card-body">
                         <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
                             <table class="table table-hover table-head-bg-secondary">
-                                <thead class="table-secondary text-center">
+                                <thead class="table-secondary text-center sticky-header">
                                     <tr>
                                         <th>Profile</th>
                                         <th>Nama</th>
@@ -186,7 +186,7 @@
                     <div class="card-body">
                         <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
                             <table class="table table-hover table-head-bg-danger">
-                                <thead class="table-secondary text-center">
+                                <thead class="table-secondary text-center sticky-header">
                                     <tr>
                                         <th>Profile</th>
                                         <th>Nama</th>
@@ -240,7 +240,7 @@
                     <div class="card-body">
                         <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
                             <table class="table table-hover table-head-bg-black">
-                                <thead class="table-secondary text-center">
+                                <thead class="table-secondary text-center sticky-header">
                                     <tr>
                                         <th>Profile</th>
                                         <th>Nama</th>
@@ -290,6 +290,135 @@
                             </table>
                         </div>
                     </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pegawai Dinas -->
+    <div class="col-md-12">
+        <div class="card card-rounded">
+            <div class="card-header">
+                <div class="card-title">Pegawai Dinas</div>
+            </div>
+            <div class="card-header d-flex justify-content-center align-items-center">
+                <div class="col-md-3">
+                    <div class="card card-round card-primary" style="">
+                        <div class="card-body text-center">
+                            <h1 class="mb-0">{{ $dinass->count() ?? 0 }}</h1>
+                            {{-- <h1 class="mb-0">{{ $timeOffReport['total_time_off'] ?? 0 }}</h1> --}}
+                            <p class="mb-0">Pegawai Sedang Dinas</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                    <table class="table table-hover table-head-bg-primary">
+                        <thead class="table-secondary sticky-header text-center">
+                            <tr>
+                                <th>Profile</th>
+                                <th>Nama</th>
+                                <th>NIP</th>
+                                <th>Organization</th>
+                                <th>Project</th>
+                                <th>Tujuan</th>
+                                <th>Dari Tanggal</th>
+                                <th>Sampai Tanggal</th>
+                                <th>Keterangan</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse ($dinass as $dinas)
+                                <tr data-bs-toggle="modal" data-bs-target="#employeeDetailModal"
+                                    data-full-name="{{ $dinas->employee->full_name }}"
+                                    data-avatar="{{ $dinas->employee->avatar }}"
+                                    data-employee-id="{{ $dinas->employee->employee_id }}"
+                                    data-position="{{ $dinas->employee->position }}"
+                                    data-department="{{ $dinas->employee->department }}"
+                                    data-project="{{ $dinas->project }}" {{-- data-realisasi-biaya="{{ $dinas->realisasi_biaya }}" --}}
+                                    data-tujuan-dinas="{{ $dinas->tujuan_dinas }}"
+                                    data-deskripsi-dinas="{{ $dinas->deskripsi_dinas }}"
+                                    data-tanggal-berangkat="{{ $dinas->tanggal_berangkat }}"
+                                    data-tanggal-pulang="{{ $dinas->tanggal_pulang }}">
+                                    <td>
+                                        <img src="{{ $dinas->employee->avatar }}"
+                                            alt="{{ $dinas->employee->full_name }}"
+                                            style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover; vertical-align: middle;">
+                                    </td>
+                                    <td>{{ $dinas->employee->full_name }}</td>
+                                    <td>{{ $dinas->employee->employee_id }}</td>
+                                    <td>{{ $dinas->employee->department }}</td>
+                                    <td>{{ $dinas->project }}</td>
+                                    <td>{{ $dinas->tujuan_dinas }}</td>
+                                    <td>{{ \Carbon\Carbon::parse($dinas->tanggal_berangkat)->format('d M Y') }}
+                                    </td>
+                                    <td>{{ \Carbon\Carbon::parse($dinas->tanggal_pulang)->format('d M Y') }}</td>
+                                    <td>
+                                        @if ($dinas->deskripsi_dinas)
+                                            @php
+                                                $words = explode(' ', $dinas->deskripsi_dinas);
+                                                $truncated = implode(' ', array_slice($words, 0, 5));
+                                                if (count($words) > 5) {
+                                                    $truncated .= ' ...';
+                                                }
+                                            @endphp
+                                            {{ $truncated }}
+                                        @else
+                                            -
+                                        @endif
+                                    </td>
+
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="12" class="text-center">Tidak ada pegawai dinas ...</td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Detail Pegawai Dinas -->
+    <div class="modal fade" id="employeeDetailModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="employeeModalTitle">Detail Pegawai Dinas</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-3 text-center mb-4">
+                            <img id="modalAvatar" src="" alt="Avatar"
+                                style="width: 150px; height: 150px; border-radius: 10%; object-fit: cover; margin-bottom: 15px;">
+                            <strong><span id="modalFullName"></span></strong>
+                            <span id="modalEmployeeId"></span>
+                        </div>
+                        <div class="col-md-9">
+                            <div class="card card-round">
+                                <div class="card-body">
+                                    <h5 class="card-title">Informasi Pegawai</h5>
+                                    {{-- <p><strong>Nama:</strong> <span id="modalFullName"></span></p> --}}
+                                    {{-- <p><strong>NIP:</strong> <span id="modalEmployeeId"></span></p> --}}
+                                    <p><strong>Jabatan :</strong> <span id="modalPosition"></span></p>
+                                    <p><strong>Departemen :</strong> <span id="modalDepartment"></span></p>
+                                    <p><strong>Project :</strong> <span id="modalProject"></span></p>
+                                    <p><strong>Tujuan Dinas :</strong> <span id="modalTujuanDinas"></span></p>
+                                    <p><strong>Tanggal Berangkat :</strong> <span id="modalTanggalBerangkat"></span></p>
+                                    <p><strong>Tanggal Pulang :</strong> <span id="modalTanggalPulang"></span></p>
+                                    {{-- <p><strong>Realisasi Biaya :</strong> <span id="modalRealisasiBiaya"></span></p> --}}
+                                    <p><strong>Deskripsi Dinas :</strong> <span id="modalDeskripsiDinas"></span></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
                 </div>
             </div>
         </div>
@@ -526,6 +655,20 @@
                 border-radius: 10px;
                 box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
             }
+
+            /* Membuat header tabel sticky */
+            .sticky-header th {
+                position: sticky;
+                top: 0; /* Menempel di bagian atas container saat discroll */
+                background-color: #f8f9fa; /* Warna latar belakang, sesuaikan dengan tema Anda */
+                z-index: 10; /* Memastikan header berada di atas konten lain */
+                box-shadow: 0 2px 4px rgba(0,0,0,0.1); /* Opsional: tambahkan bayangan agar terlihat lebih jelas */
+            }
+
+            /* Opsional: Pastikan tabel memiliki posisi relatif agar sticky bekerja dengan baik */
+            .table-responsive {
+                position: relative;
+            }
         </style>
     @endpush
 
@@ -538,6 +681,44 @@
 
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
         <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <script>
+            document.addEventListener("DOMContentLoaded", function() {
+                // Mengisi modal saat dibuka
+                const employeeDetailModal = document.getElementById('employeeDetailModal');
+                employeeDetailModal.addEventListener('show.bs.modal', function(event) {
+                    const button = event.relatedTarget;
+
+                    // Ambil data dari atribut data
+                    const fullName = button.getAttribute('data-full-name');
+                    const avatar = button.getAttribute('data-avatar');
+                    const employeeId = button.getAttribute('data-employee-id');
+                    const position = button.getAttribute('data-position');
+                    const department = button.getAttribute('data-department');
+                    const project = button.getAttribute('data-project');
+                    const tujuanDinas = button.getAttribute('data-tujuan-dinas');
+                    const deskripsiDinas = button.getAttribute('data-deskripsi-dinas');
+                    const tanggalBerangkat = button.getAttribute('data-tanggal-berangkat');
+                    const tanggalPulang = button.getAttribute('data-tanggal-pulang');
+
+                    // Isi modal dengan data
+                    document.getElementById('modalAvatar').src = avatar || '';
+                    document.getElementById('modalFullName').textContent = fullName;
+                    document.getElementById('modalEmployeeId').textContent = employeeId;
+                    document.getElementById('modalPosition').textContent = position;
+                    document.getElementById('modalDepartment').textContent = department;
+                    document.getElementById('modalProject').textContent = project;
+                    document.getElementById('modalTujuanDinas').textContent = tujuanDinas;
+                    document.getElementById('modalDeskripsiDinas').textContent = deskripsiDinas;
+                    document.getElementById('modalTanggalBerangkat').textContent = tanggalBerangkat ? new Date(
+                        tanggalBerangkat).toLocaleDateString('id-ID') : '-';
+                    document.getElementById('modalTanggalPulang').textContent = tanggalPulang ? new Date(
+                        tanggalPulang).toLocaleDateString('id-ID') : '-';
+                    document.getElementById("edit_berangkat").value = this.dataset.berangkat;
+                    document.getElementById("edit_pulang").value = this.dataset.pulang;
+
+                });
+            });
+        </script>
         <script>
             document.addEventListener("DOMContentLoaded", function() {
                 // Modal Cuti

@@ -327,9 +327,17 @@
     </div>
 
     @push('scripts')
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@0.5.7/dist/chartjs-plugin-annotation.min.js"></script>
         <script>
             document.addEventListener("DOMContentLoaded", function() {
                 try {
+
+                    if (typeof ChartJSPluginAnnotation !== 'undefined') {
+                        Chart.plugins.register(ChartJSPluginAnnotation);
+                    }
+
                     // Data dari Blade
                     const statusData = @json($statusData);
                     const genderData = @json($genderData);
@@ -357,8 +365,16 @@
                     }
 
                     // Konfigurasi warna
+                    /*
                     const colors = [
                         '#0d6efd', '#dc3545', '#198754',
+                        '#ffc107', '#6f42c1', '#d63384',
+                        '#fd7e14', '#6c757d', '#20c997'
+                    ];
+                    */
+
+                    const colors = [
+                        '#27548A', '#E43636', '#198754',
                         '#ffc107', '#6f42c1', '#d63384',
                         '#fd7e14', '#6c757d', '#20c997'
                     ];
@@ -414,10 +430,31 @@
                                                 return `${label}: ${value} (${percentage})`;
                                             }
                                         }
+                                    },
+                                    datalabels: {
+                                        display: true,
+                                        color: '#fff',
+                                        font: {
+                                            weight: 'bold',
+                                            size: 14
+                                        },
+                                        formatter: function(value, context) {
+                                            const percentage = formatPercentage(value, statusTotal);
+                                            return percentage;
+                                        },
+                                        display: function(context) {
+                                            return context.dataset.data[context.dataIndex] > 0;
+                                        }
+                                    },
+                                    animation:  {
+                                        animateRotate: true,
+                                        animateScale: true
                                     }
                                 }
-                            }
+                            },
+                            plugins: [ChartDataLabels]
                         });
+
 
                         // Event listener untuk link "MORE" Status
                         document.getElementById('statusMoreLink').addEventListener('click', function(e) {
@@ -473,9 +510,29 @@
                                                 return `${label}: ${value} (${percentage})`;
                                             }
                                         }
+                                    },
+                                    datalabels: {
+                                        display: true,
+                                        color: '#fff',
+                                        font: {
+                                            weight: 'bold',
+                                            size: 14
+                                        },
+                                        formatter: function(value, context) {
+                                            const percentage = formatPercentage(value, genderTotal);
+                                            return percentage;
+                                        },
+                                        display: function(context) {
+                                            return context.dataset.data[context.dataIndex] > 0;
+                                        }
+                                    },
+                                    animation:  {
+                                        animateRotate: true,
+                                        animateScale: true
                                     }
                                 }
-                            }
+                            },
+                            plugins: [ChartDataLabels]
                         });
 
                         // Event listener untuk link "MORE" Gender
@@ -532,9 +589,29 @@
                                                 return `${label}: ${value} (${percentage})`;
                                             }
                                         }
+                                    },
+                                    datalabels: {
+                                        display: true,
+                                        color: '#fff',
+                                        font: {
+                                            weight: 'bold',
+                                            size: 14
+                                        },
+                                        formatter: function(value, context) {
+                                            const percentage = formatPercentage(value, maritalTotal);
+                                            return percentage;
+                                        },
+                                        display: function(context) {
+                                            return context.dataset.data[context.dataIndex] > 0;
+                                        }
+                                    },
+                                    animation:  {
+                                        animateRotate: true,
+                                        animateScale: true
                                     }
                                 }
-                            }
+                            },
+                            plugins: [ChartDataLabels]
                         });
 
                         // Event listener untuk link "MORE" Pernikahan
@@ -602,9 +679,26 @@
                                                 return `Jumlah: ${context.raw}`;
                                             }
                                         }
+                                    },
+                                    datalabels: {
+                                        anchor: 'end',
+                                        align: 'top',
+                                        offset: -25,
+                                        color: '#fff',
+                                        font: {
+                                            weight: 'bold',
+                                            size: 14
+                                        },
+                                        formatter: function(value) {
+                                            return value;
+                                        },
+                                        display: function(context) {
+                                            return context.dataset.data[context.dataIndex] > 0;
+                                        }
                                     }
                                 }
-                            }
+                            },
+                            plugins: [ChartDataLabels]
                         });
 
                         // Event listener untuk link "MORE" Masa Kerja
@@ -670,9 +764,29 @@
                                                 return `${label}: ${value} (${percentage})`;
                                             }
                                         }
+                                    },
+                                    datalabels: {
+                                        display: true,
+                                        color: '#fff',
+                                        font: {
+                                            weight: 'bold',
+                                            size: 14
+                                        },
+                                        formatter: function(value, context) {
+                                            const percentage = formatPercentage(value, positionTotal);
+                                            return percentage;
+                                        },
+                                        display: function(context) {
+                                            return context.dataset.data[context.dataIndex] > 0;
+                                        }
+                                    },
+                                    animation:  {
+                                        animateRotate: true,
+                                        animateScale: true
                                     }
                                 }
-                            }
+                            },
+                            plugins: [ChartDataLabels]
                         });
                     }
 
@@ -717,9 +831,26 @@
                                                 return `${label}: ${value} (${percentage})`;
                                             }
                                         }
+                                    },
+                                    datalabels: {
+                                        anchor: 'end',
+                                        align: 'top',
+                                        offset: -25,
+                                        color: '#fff',
+                                        font: {
+                                            weight: 'bold',
+                                            size: 14
+                                        },
+                                        formatter: function(value) {
+                                            return value;
+                                        },
+                                        display: function(context) {
+                                            return context.dataset.data[context.dataIndex] > 0;
+                                        }
                                     }
                                 }
-                            }
+                            },
+                            plugins: [ChartDataLabels]
                         });
                     }
 
