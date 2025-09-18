@@ -58,9 +58,12 @@
                                     class="form-control">
                             </div>
                             <div class="col-md-2 d-flex align-items-end">
-                                <button type="submit" class="btn btn-primary w-100">Filter</button>
+                                {{-- <button type="submit" class="btn btn-primary w-100">Filter</button> --}}
+                                <a href="{{ route('record') }}" class="btn btn-secondary w-100">Reset</a>
+
                             </div>
-                            <a href="{{ route('record') }}" class="btn btn-secondary">Reset</a>
+                            <button type="submit" class="btn btn-primary">Filter</button>
+                            {{-- <a href="{{ route('record') }}" class="btn btn-secondary">Reset</a> --}}
                         </form>
                     </div>
 
@@ -69,9 +72,8 @@
                         {{-- <div class="card-title flex-grow-1 text-center">Daftar Record Pegawai Dinas</div> --}}
 
                         <!-- Tombol Export -->
-                        <a href="{{ route('record.export', request()->query()) }}"
-                        class="btn btn-success px-4">
-                            <i class="fas fa-file-excel"></i> Export Excel
+                        <a href="{{ route('record.export', request()->query()) }}" class="btn btn-success px-4">
+                            <i class="fas fa-file-excel"></i> Export Data
                         </a>
                     </div>
 
@@ -272,7 +274,7 @@
                 document.getElementById('modalPosition').textContent = position;
                 document.getElementById('modalDepartment').textContent = department;
                 document.getElementById('modalProject').textContent = project;
-                document.getElementById('modalRealisasiBiaya').textContent = realisasiBiaya;
+                document.getElementById('modalRealisasiBiaya').textContent = formatRupiah(realisasiBiaya);
                 document.getElementById('modalTujuanDinas').textContent = tujuanDinas;
                 document.getElementById('modalDeskripsiDinas').textContent = deskripsiDinas;
                 document.getElementById('modalTanggalBerangkat').textContent = tanggalBerangkat;

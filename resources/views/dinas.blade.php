@@ -78,9 +78,11 @@
                                     class="form-control">
                             </div>
                             <div class="col-md-2 d-flex align-items-end">
-                                <button type="submit" class="btn btn-primary w-100">Filter</button>
+                                {{-- <button type="submit" class="btn btn-primary w-100">Filter</button> --}}
+                                <a href="{{ route('dinas') }}" class="btn btn-secondary w-100">Reset</a>
                             </div>
-                            <a href="{{ route('dinas') }}" class="btn btn-secondary">Reset</a>
+                            <button type="submit" class="btn btn-primary">Filter</button>
+                            {{-- <a href="{{ route('dinas') }}" class="btn btn-secondary">Reset</a> --}}
                         </form>
                     </div>
                     <!-- Card Body with Table -->
