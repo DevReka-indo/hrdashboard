@@ -121,7 +121,7 @@ class EmployeeService
      */
     public function getEmployees($page = 1, $limit = 50, $filters = [])
     {
-        $uri = '/v2/talenta/v2/employee?limit=' . min($limit, 50) . "&page={$page}";
+        $uri = '/v2/talenta/v2/employee?status=0&limit=' . min($limit, 50) . "&page={$page}";
 
         if (!empty($filters['search'])) {
             $uri .= '&q=' . urlencode($filters['search']);
@@ -218,6 +218,7 @@ class EmployeeService
                         'branch' => $employment['branch'] ?? null,
                         'join_date' => $employment['join_date'] ?? null,
                         'avatar' => $personal['avatar'] ?? null,
+                        'marital_status' => $personal['marital_status'] ?? null,
 
                         'education_degree' => $latestEducation['education_degree'] ?? null,
                         'institution_name' => $latestEducation['institution_name'] ?? null,

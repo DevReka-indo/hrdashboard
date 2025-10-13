@@ -51,7 +51,7 @@
                         <i class="fas fa-briefcase"></i> Pegawai Dinas
                     </button>
                     <button type="button" class="btn btn-info btn-round w-180 px-5 me-2"
-                        onclick="location.href='{{ route('demographics') }}'">
+                        onclick="location.href='{{ route('demografi') }}'">
                         <i class="fas fa-users"></i> Demografi Pegawai
                     </button>
                     {{-- <button type="button" class="btn btn-success btn-round w-180 px-5 me-2"

@@ -25,7 +25,7 @@
                         <i class="fas fa-home"></i> Dashboard
                     </button>
                     <button type="button" class="btn btn-info btn-round w-180 px-5 me-2"
-                        onclick="location.href='{{ route('demographics') }}'">
+                        onclick="location.href='{{ route('demografi') }}'">
                         <i class="fas fa-users"></i> Demografi Pegawai
                     </button>
                     {{-- <button type="button" class="btn btn-primary btn-round w-180 px-5 ms-2" data-bs-toggle="modal"
@@ -301,7 +301,7 @@
         </div>
     </div>
 
-    <!-- SEBASTIAN: Modal Edit Dinas -->
+    <!-- Modal Edit Dinas -->
     <div class="modal fade" id="editDinasModal" tabindex="-1" aria-labelledby="editDinasModalLabel"
         aria-hidden="true">
         <div class="modal-dialog modal-lg">
@@ -366,7 +366,7 @@
         </div>
     </div>
 
-    <!-- SEBASTIAN: Modal Bulk Edit Dinas -->
+    <!-- Modal Bulk Edit Dinas -->
     <div class="modal fade" id="bulkEditModal" tabindex="-1">
         <div class="modal-dialog">
             <form id="bulkEditForm" method="POST" action="{{ route('dinas.bulkUpdate') }}">

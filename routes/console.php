@@ -18,10 +18,11 @@ Schedule::command('cache:clear')->weekly();
 // Schedule::command('cache:clear')->everyMinute();
 
 // Jadwalkan command untuk dijalankan
-Schedule::command('dinas:delete-expired')->everySixHours($minutes = 0);
+Schedule::command('dinas:delete-expired')->hourly();
 // ->everySixHours($minutes = 0);
 // ->everyMinute();
 // ->dailyAt('00:00');
+// ->hourly();
 
 // Jadwalkan Sinkronisasi data Employees ke database setiap hari pukul 00:00 UTC / 06:00 WIB
 Schedule::command('employees:sync')->daily();

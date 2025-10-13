@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\View\View;
 use Illuminate\Http\Request;
 use App\Services\AttendanceService;
+use App\Services\EmployeeService;
 use App\Services\LateService;
 use App\Services\TimeOffService;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -20,7 +21,7 @@ class TestController extends Controller
     protected $late;
     protected $talenta;
 
-    public function __construct(OvertimeService $overtime, TimeOffService $timeOff, LateService $late, TalentaService $talenta)
+    public function __construct(OvertimeService $overtime, TimeOffService $timeOff, LateService $late, TalentaService $talenta, EmployeeService $employee)
     {
         $this->overtime = $overtime;
         $this->timeOff = $timeOff;

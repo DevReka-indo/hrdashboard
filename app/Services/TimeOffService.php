@@ -116,7 +116,7 @@ class TimeOffService
             'date'     => $date,
             'sort'     => 'clock_in',
             'order'    => 'asc',
-            'timeoff_id' => '114,81924',
+            'timeoff_id' => '114,81924,100016',
         ]);
 
         $uri = '/v2/talenta/v3/attendance/summary-report?' . http_build_query($query);

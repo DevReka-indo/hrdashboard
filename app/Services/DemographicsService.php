@@ -100,7 +100,7 @@ class DemographicsService
             $totalPages = 1;
 
             do {
-                $response = $this->request('GET', "/v2/talenta/v2/employee?limit=50&page={$page}");
+                $response = $this->request('GET', "/v2/talenta/v2/employee?limit=50&page={$page}&status=0");
 
                 if (!$response['success'] ||
                     !isset($response['data']['data']) ||

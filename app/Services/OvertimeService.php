@@ -71,20 +71,23 @@ class OvertimeService
 
             $overtimeRequests = $this->getBulkOvertimeRequests($userIds, $year, $month);
 
-            $allOvertimeEmployees = array_map(function ($employee) use ($overtimeRequests) {
-                $employee['overtime_requests'] = $overtimeRequests[$employee['user_id']] ?? [];
-                $employee['description'] = null;
+            $allOvertimeEmployees = array_map(function ($employee) use ($overtimeRequests, $date) {
+                $rawData = $overtimeRequests[$employee['user_id']] ?? [];
+                $allRequests = $rawData['overtime_request'] ?? [];
 
-                if (!empty($employee['overtime_requests']['overtime_request']) && is_array($employee['overtime_requests']['overtime_request'])) {
-                    $descriptions = array_filter(array_column($employee['overtime_requests']['overtime_request'], 'description'));
+                // ✅ FILTER: hanya request dengan request_date == $date
+                $todayRequests = array_filter($allRequests, function ($req) use ($date) {
+                    return ($req['request_date'] ?? '') === $date;
+                });
 
-                    if (!empty($descriptions)) {
-                        $employee['description'] = implode(', ', $descriptions);
-                    }
-                }
+                // Ambil description dari request hari ini saja
+                $descriptions = array_filter(array_column($todayRequests, 'description'));
+                $employee['description'] = !empty($descriptions) ? implode(', ', $descriptions) : null;
+
+                // Opsional: simpan juga data request-nya (bisa dihapus jika tidak perlu)
+                $employee['overtime_requests'] = array_values($todayRequests);
 
                 return $employee;
-
             }, $allOvertimeEmployees);
         }
 
@@ -108,6 +111,7 @@ class OvertimeService
     {
         $year = $year ?? now()->year;
         $month = $month ?? now()->month;
+
 
         $overtimeData = [];
 

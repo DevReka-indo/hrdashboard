@@ -27,7 +27,7 @@
                     <a href="{{ route('dinas') }}" class="btn btn-black btn-round px-5 me-2">
                         <i class="fas fa-briefcase"></i> Pegawai Dinas
                     </a>
-                    <a href="{{ route('demographics') }}" class="btn btn-info btn-round px-5 me-2">
+                    <a href="{{ route('demografi') }}" class="btn btn-info btn-round px-5 me-2">
                         <i class="fas fa-users"></i> Demografi Pegawai
                     </a>
                     <a href="{{ route('employees') }}" class="btn btn-success btn-round px-5">
