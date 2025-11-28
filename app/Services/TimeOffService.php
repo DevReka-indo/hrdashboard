@@ -21,11 +21,13 @@ class TimeOffService
         $report = $this->getTimeOffReport(1, 50, $date);
         $cim = $this->getTimeOffCIM(1, 50, $date);
         $pending = $this->getPendingTimeOff(1, 50, $date);
+        $menikah = $this->getTimeOffCM(1, 50, $date);
 
         $mergedEmployees = array_merge(
             $report['time_off_employees'],
             $cim['time_off_employees'],
-            $pending['time_off_employees']
+            $pending['time_off_employees'],
+            $menikah['time_off_employees']
         );
 
         if ($report['http_response']['success'] && $cim['http_response']['success']) {
@@ -158,14 +160,16 @@ class TimeOffService
     {
         $date = $date ?? now()->format('Y-m-d');
 
+        $startRange = now()->subDays(7)->format('Y-m-d');
+        $endRange = now()->addDays(7)->format('Y-m-d');
+
         $query = array_filter([
-            'start_date' => $date,
-            'end_date'   => $date,
+            'start_date' => $startRange,
+            'end_date'   => $endRange,
             'status'     => 'pending',
         ]);
 
         $uri = '/v2/talenta/v2/time-off?' . http_build_query($query);
-
         Log::info('Talenta Request Time Off -> Pending', ['uri' => $uri]);
 
         $response = $this->apiService->request('GET', $uri);
@@ -174,30 +178,34 @@ class TimeOffService
             throw new \Exception($response['message'] ?? 'Failed to fetch Time Off report');
         }
 
-        // Ambil semua time-off request
         $timeOffRequests = $response['data']['data']['time_off'] ?? [];
-
         $userIds = [];
-        $timeOffDetails = []; // user_id => ['policy_name' => ..., 'policy_code' => ...]
+        $timeOffDetails = [];
 
         foreach ($timeOffRequests as $request) {
-            $userId = $request['user_id'];
-            $userIds[] = $userId;
+            $startDate = $request['start_date'];
+            $endDate = $request['end_date'];
 
-            $timeOffDetails[$userId] = [
-                'policy_name'  => ($request['policy_name'] ?? '') . ' (Pending)',
-                'policy_code'  => $request['policy_code'] ?? null,
-                'start_date'   => $request['start_date'],
-                'end_date'     => $request['end_date'],
-                'request_type' => $request['request_type'],
-                'days'         => $request['days'],
-            ];
+            if ($date >= $startDate && $date <= $endDate) {
+                $userId = $request['user_id'];
+                $userIds[] = $userId;
+
+                $timeOffDetails[$userId] = [
+                    'policy_name'  => ($request['policy_name'] ?? '') . ' (Pending)',
+                    'policy_code'  => $request['policy_code'] ?? null,
+                    'start_date'   => $startDate,
+                    'end_date'     => $endDate,
+                    'request_type' => $request['request_type'],
+                    'days'         => $request['days'],
+                    'reason'       => $request['reason'] ?? '',
+                ];
+            }
         }
 
         return [
             'user_ids' => $userIds,
             'total_pending' => count($userIds),
-            'time_off_details' => $timeOffDetails, // detail per user_id
+            'time_off_details' => $timeOffDetails,
         ];
     }
 
@@ -251,13 +259,9 @@ class TimeOffService
         if (!empty($data)) {
             $userIdsFromData = array_column($data, 'user_id');
             $avatars = Employee::whereIn('user_id', $userIdsFromData)->pluck('avatar', 'user_id');
-
             $data = array_map(function ($employee) use ($avatars, $timeoffDetails) {
                 $userId = (int) $employee['user_id'];
-
                 $employee['avatar'] = $avatars->get($userId) ?? null;
-
-                // Ambil policy_name dan policy_code dari timeoffDetails berdasarkan user_id
                 $employee['timeoff_name'] = $timeoffDetails[$userId]['policy_name'] ?? null;
                 $employee['timeoff_code'] = $timeoffDetails[$userId]['policy_code'] ?? null;
 
@@ -324,6 +328,54 @@ class TimeOffService
         ];
 
 
+    }
+
+    // CM = Cuti Menikah
+    public function getTimeOffCM($page = 1, $limit = 50, $date = null)
+    {
+        $date = $date ?? now()->format('Y-m-d');
+
+        $query = array_filter([
+            'limit'    => min($limit, 50),
+            'page'     => $page,
+            'date'     => $date,
+            'sort'     => 'clock_in',
+            'order'    => 'asc',
+            'timeoff_id' => '110',
+        ]);
+
+        $uri = '/v2/talenta/v3/attendance/summary-report?' . http_build_query($query);
+
+        Log::info('Talenta Attendance API Request', ['uri' => $uri]);
+
+        $response = $this->apiService->request('GET', $uri);
+
+        if (!($response['success'] ?? false)) {
+            throw new \Exception($response['message'] ?? 'Failed to fetch Time Off report');
+        }
+
+        $data = $response['data']['data']['summary_attendance_report'] ?? [];
+        $pagination = $response['data']['data']['pagination'] ?? null;
+
+        if (!empty($data)) { //merge avatar data
+            $userIds = array_column($data, 'user_id');
+
+            $avatars = Employee::whereIn('user_id', $userIds)
+                ->pluck('avatar', 'user_id');
+
+            $data = array_map(function ($employee) use ($avatars) {
+                $userId = $employee['user_id'];
+                $employee['avatar'] = $avatars->get($userId) ?? null;
+                return $employee;
+            }, $data);
+        }
+
+        return [
+            'http_response' => $response,
+            'time_off_employees' => $data ?? [],
+            'total_time_off' => count($data),
+            'pagination' => $pagination,
+        ];
     }
 
 
