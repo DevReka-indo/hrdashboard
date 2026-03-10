@@ -75,7 +75,6 @@ class OvertimeService
                 $rawData = $overtimeRequests[$employee['user_id']] ?? [];
                 $allRequests = $rawData['overtime_request'] ?? [];
 
-                // ✅ FILTER: hanya request dengan request_date == $date
                 $todayRequests = array_filter($allRequests, function ($req) use ($date) {
                     return ($req['request_date'] ?? '') === $date;
                 });

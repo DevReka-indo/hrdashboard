@@ -16,7 +16,8 @@ class DinasController extends Controller
      */
     public function index(Request $request): View
     {
-        $query = Dinas::with('employee');
+        $query = Dinas::with('employee')
+            ->whereDate('tanggal_pulang', '>=', today());
 
         // Filter by project
         if ($request->filled('project')) {
@@ -27,13 +28,17 @@ class DinasController extends Controller
         if ($request->filled('start_date')) {
             $query->whereDate('tanggal_berangkat', '>=', $request->start_date);
         }
+
         if ($request->filled('end_date')) {
             $query->whereDate('tanggal_pulang', '<=', $request->end_date);
         }
 
         $dinass = $query->get();
 
-        $employees = Employee::orderBy('first_name', 'asc')->orderBy('last_name', 'asc')->get()->toArray();
+        $employees = Employee::orderBy('first_name', 'asc')
+            ->orderBy('last_name', 'asc')
+            ->get()
+            ->toArray();
 
         return view('dinas', compact('dinass', 'employees'));
     }
