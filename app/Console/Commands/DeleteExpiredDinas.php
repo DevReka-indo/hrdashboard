@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
 use App\Models\Dinas;
+use Illuminate\Support\Facades\Log;
 
 class DeleteExpiredDinas extends Command
 {
@@ -31,7 +32,12 @@ class DeleteExpiredDinas extends Command
         // Menghapus data dinas yang tanggal pulangnya sudah lewat dari hari ini
         $expiredDinas = Dinas::where('tanggal_pulang', '<', now()->format('Y-m-d'))->delete();
 
-        $this->info("Berhasil menghapus {$expiredDinas} data dinas yang sudah habis.");
+        // $this->info("Berhasil menghapus {$expiredDinas} data dinas yang sudah habis.");
+        $message = "Berhasil menghapus {$expiredDinas} data dinas yang sudah habis.";
+
+        $this->info($message);
+
+        Log::info('[Scheduler dinas:delete-expired] ' . $message);
 
         return 0;
     }

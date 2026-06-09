@@ -10,18 +10,18 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 // Sinkronisasi Pegawai setiap tengah malam
-Schedule::command('talenta:sync')->daily();
+Schedule::command('talenta:sync')->daily()->appendOutputTo(storage_path('logs/talenta-sync.log'));
 //  Schedule::command('talenta:sync')->everyMinute();
 
 // Hapus cache setiap Minggu
-Schedule::command('cache:clear')->weekly();
-// Schedule::command('cache:clear')->everyMinute();
+Schedule::command('cache:clear')->weekly()->appendOutputTo(storage_path('logs/cache-clear.log'));
+// Schedule::command('cache:clear')->everyMinute()->appendOutputTo(storage_path('logs/cache-clear.log'));
 
 // Jadwalkan command untuk dijalankan
 Schedule::command('dinas:delete-expired')
-->hourly();
+->hourly()->appendOutputTo(storage_path('logs/dinas-scheduler.log'));
 // ->everySixHours($minutes = 0);
-//->everyMinute();
+// ->everyMinute()->appendOutputTo(storage_path('logs/dinas-scheduler.log'));
 // ->dailyAt('00:00');
 // ->hourly();
 
